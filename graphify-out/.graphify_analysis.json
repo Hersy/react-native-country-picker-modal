@@ -1,0 +1,696 @@
+{
+  "communities": {
+    "0": [
+      "src_countryfilter",
+      "src_countryfilter_countryfilter",
+      "src_countryfilter_countryfilterprops",
+      "src_countryfilter_styles",
+      "src_countrymodal_countrymodal",
+      "src_countrypicker",
+      "src_countrypicker_countrypicker",
+      "src_countrypicker_countrypickerprops",
+      "src_countrypicker_countrypickerprops_onclose",
+      "src_countrypicker_countrypickerprops_onopen",
+      "src_countrypicker_countrypickerprops_onselect",
+      "src_countrypicker_countrypickerprops_rendercountryfilter",
+      "src_countrypicker_countrypickerprops_renderflagbutton",
+      "src_countrypicker_rendercountryfilterprops",
+      "src_countrypicker_rendercountryfilterprops_rendercountryfilter",
+      "src_countrypicker_renderfilter",
+      "src_countrypicker_renderflagbutton",
+      "src_countrypicker_renderflagbuttonprops",
+      "src_countrypicker_renderflagbuttonprops_renderflagbutton",
+      "src_countrypicker_state",
+      "src_countrytheme_theme",
+      "src_flagbutton_flagbutton",
+      "src_headermodal",
+      "src_headermodal_headermodal",
+      "src_headermodal_headermodalprops",
+      "src_headermodal_headermodalprops_onclose",
+      "src_headermodal_headermodalprops_renderfilter",
+      "src_headermodal_styles",
+      "src_index",
+      "src_index_main",
+      "src_index_props",
+      "src_index_props_onclose",
+      "src_index_props_onopen",
+      "src_index_props_onselect",
+      "src_index_props_rendercountryfilter",
+      "src_types_country",
+      "src_types_countrycode",
+      "src_types_region",
+      "src_types_subregion",
+      "tests_countrypicker_test"
+    ],
+    "1": [
+      "package_devdependencies_react",
+      "react",
+      "src_countrycontext_usecontext",
+      "src_countrylist",
+      "src_countrylist_countryitem",
+      "src_countrylist_countryitemprops",
+      "src_countrylist_countryitemprops_onselect",
+      "src_countrylist_countrylist",
+      "src_countrylist_countrylistprops",
+      "src_countrylist_countrylistprops_onselect",
+      "src_countrylist_height",
+      "src_countrylist_itemseparatorcomponent",
+      "src_countrylist_letter",
+      "src_countrylist_letterprops",
+      "src_countrylist_letterprops_scrollto",
+      "src_countrylist_memocountryitem",
+      "src_countrylist_renderitem",
+      "src_countrylist_styles",
+      "src_countrymodalprovider_countrymodalprovider",
+      "src_countrytext",
+      "src_countrytext_countrytext",
+      "src_emoji",
+      "src_emoji_emoji",
+      "src_flag",
+      "src_flag_emojiflag",
+      "src_flag_flag",
+      "src_flag_flagtype",
+      "src_flag_imageflag",
+      "src_flag_styles",
+      "src_flagbutton",
+      "src_flagbutton_flagbuttonprops",
+      "src_flagbutton_flagbuttonprops_onopen",
+      "src_flagbutton_flagtext",
+      "src_flagbutton_flagwithsomething",
+      "src_flagbutton_flagwithsomethingprop",
+      "src_flagbutton_styles",
+      "src_index_props_renderflagbutton",
+      "src_types_omit"
+    ],
+    "2": [
+      "src_countrycontext",
+      "src_countrycontext_countrycontext",
+      "src_countrycontext_countrycontextparam",
+      "src_countrycontext_default_country_context",
+      "src_countryservice",
+      "src_countryservice_countryinfo",
+      "src_countryservice_countrymap",
+      "src_countryservice_datacountry",
+      "src_countryservice_default_fuse_option",
+      "src_countryservice_getcountriesasync",
+      "src_countryservice_getcountrycallingcodeasync",
+      "src_countryservice_getcountrycurrencyasync",
+      "src_countryservice_getcountryinfoasync",
+      "src_countryservice_getcountrynameasync",
+      "src_countryservice_getemojiflagasync",
+      "src_countryservice_getimageflagasync",
+      "src_countryservice_getletters",
+      "src_countryservice_iscountrypresent",
+      "src_countryservice_isexcluded",
+      "src_countryservice_isincluded",
+      "src_countryservice_isregion",
+      "src_countryservice_issubregion",
+      "src_countryservice_loaddataasync",
+      "src_countryservice_localdata",
+      "src_countryservice_search",
+      "src_countryservice_uniq",
+      "src_types",
+      "src_types_callingcode",
+      "src_types_countrycodelist",
+      "src_types_currencycode",
+      "src_types_flagtype",
+      "src_types_iscountrycode",
+      "src_types_regionlist",
+      "src_types_subregionlist",
+      "src_types_translationlanguagecode",
+      "src_types_translationlanguagecodelist",
+      "src_types_translationlanguagecodemap"
+    ],
+    "3": [
+      "app_app",
+      "app_option",
+      "app_optionprops",
+      "app_optionprops_onvaluechange",
+      "app_styles",
+      "app_tsx_app",
+      "ref_react_native",
+      "src_animatedmodal",
+      "src_animatedmodal_animatedmodal",
+      "src_animatedmodal_height",
+      "src_animatedmodal_props",
+      "src_closebutton",
+      "src_closebutton_closebuttonandroid",
+      "src_closebutton_closebuttonios",
+      "src_closebutton_closebuttonprops",
+      "src_closebutton_closebuttonprops_onpress",
+      "src_closebutton_styles",
+      "src_countrymodal",
+      "src_countrymodal_styles",
+      "src_countrymodalprovider",
+      "src_countrymodalprovider_countrymodalcontext",
+      "src_countrymodalprovider_countrymodalcontextparam",
+      "src_countrymodalprovider_countrymodalcontextparam_teleport",
+      "src_countrytheme",
+      "src_countrytheme_dark_theme",
+      "src_countrytheme_default_theme",
+      "src_countrytheme_themeprovider_usetheme",
+      "src_modal",
+      "src_modal_web",
+      "src_ratio",
+      "src_ratio_getheightpercent",
+      "src_ratio_height",
+      "src_row",
+      "src_row_row",
+      "src_row_styles"
+    ],
+    "4": [
+      "ref_dom",
+      "ref_esnext",
+      "ref_node_modules_types",
+      "ref_types",
+      "tsconfig_compileroptions",
+      "tsconfig_compileroptions_allowsyntheticdefaultimports",
+      "tsconfig_compileroptions_alwaysstrict",
+      "tsconfig_compileroptions_declaration",
+      "tsconfig_compileroptions_experimentaldecorators",
+      "tsconfig_compileroptions_forceconsistentcasinginfilenames",
+      "tsconfig_compileroptions_importhelpers",
+      "tsconfig_compileroptions_jsx",
+      "tsconfig_compileroptions_lib",
+      "tsconfig_compileroptions_module",
+      "tsconfig_compileroptions_moduleresolution",
+      "tsconfig_compileroptions_nofallthroughcasesinswitch",
+      "tsconfig_compileroptions_noimplicitany",
+      "tsconfig_compileroptions_noimplicitreturns",
+      "tsconfig_compileroptions_noimplicitthis",
+      "tsconfig_compileroptions_nounusedlocals",
+      "tsconfig_compileroptions_nounusedparameters",
+      "tsconfig_compileroptions_outdir",
+      "tsconfig_compileroptions_preserveconstenums",
+      "tsconfig_compileroptions_removecomments",
+      "tsconfig_compileroptions_resolvejsonmodule",
+      "tsconfig_compileroptions_skipdefaultlibcheck",
+      "tsconfig_compileroptions_skiplibcheck",
+      "tsconfig_compileroptions_sourcemap",
+      "tsconfig_compileroptions_strict",
+      "tsconfig_compileroptions_strictfunctiontypes",
+      "tsconfig_compileroptions_strictnullchecks",
+      "tsconfig_compileroptions_strictpropertyinitialization",
+      "tsconfig_compileroptions_target",
+      "tsconfig_compileroptions_typeroots"
+    ],
+    "5": [
+      "callstack_react_theme_provider",
+      "fuse_js",
+      "node_emoji",
+      "package",
+      "package_author",
+      "package_bugs",
+      "package_bugs_url",
+      "package_dependencies",
+      "package_dependencies_callstack_react_theme_provider",
+      "package_dependencies_fuse_js",
+      "package_dependencies_node_emoji",
+      "package_dependencies_react_async_hook",
+      "package_description",
+      "package_homepage",
+      "package_hooks_pre_commit",
+      "package_husky",
+      "package_husky_hooks",
+      "package_keywords",
+      "package_license",
+      "package_main",
+      "package_name",
+      "package_repository",
+      "package_repository_type",
+      "package_repository_url",
+      "package_resolutions",
+      "package_resolutions_mem",
+      "package_types",
+      "package_version",
+      "react_async_hook",
+      "ref_components",
+      "ref_country",
+      "ref_country_picker",
+      "ref_flag"
+    ],
+    "6": [
+      "package_scripts",
+      "package_scripts_build",
+      "package_scripts_cleaning",
+      "package_scripts_config_dev",
+      "package_scripts_config_npm",
+      "package_scripts_data_cca2",
+      "package_scripts_data_emoji",
+      "package_scripts_data_image",
+      "package_scripts_data_regions",
+      "package_scripts_data_subregions",
+      "package_scripts_deploy",
+      "package_scripts_lint",
+      "package_scripts_minify",
+      "package_scripts_minify_emoji",
+      "package_scripts_postpublish",
+      "package_scripts_predeploy",
+      "package_scripts_prepublishonly",
+      "package_scripts_start",
+      "package_scripts_start_web",
+      "package_scripts_test",
+      "package_scripts_tsc",
+      "package_scripts_verify"
+    ],
+    "7": [
+      "app_androidstatusbar_backgroundcolor",
+      "app_expo",
+      "app_expo_androidstatusbar",
+      "app_expo_description",
+      "app_expo_icon",
+      "app_expo_ios",
+      "app_expo_name",
+      "app_expo_orientation",
+      "app_expo_platforms",
+      "app_expo_privacy",
+      "app_expo_sdkversion",
+      "app_expo_slug",
+      "app_expo_splash",
+      "app_expo_version",
+      "app_ios_supportstablet",
+      "app_json_app",
+      "app_splash_image",
+      "ref_android",
+      "ref_ios",
+      "ref_web"
+    ],
+    "8": [
+      "package_jest",
+      "package_jest_modulefileextensions",
+      "package_jest_modulepathignorepatterns",
+      "package_jest_preset",
+      "package_jest_testenvironment",
+      "package_jest_testmatch",
+      "package_jest_transform",
+      "package_transform_js_jsx_ts_tsx",
+      "ref_js",
+      "ref_json",
+      "ref_jsx",
+      "ref_rootdir_example_expo",
+      "ref_rootdir_example_slack_message",
+      "ref_test_ts_x",
+      "ref_ts",
+      "ref_tsx"
+    ],
+    "9": [
+      "scripts_countryflags",
+      "scripts_transform_world_countries",
+      "scripts_transform_world_countries_countries",
+      "scripts_transform_world_countries_flags",
+      "scripts_transform_world_countries_getcountrynameasyncs",
+      "scripts_transform_world_countries_iscca2",
+      "scripts_transform_world_countries_isemoji",
+      "scripts_transform_world_countries_isregion",
+      "scripts_transform_world_countries_issubregion",
+      "scripts_transform_world_countries_newcountries"
+    ],
+    "10": [
+      "babel_cli",
+      "eslint_plugin_prefer_arrow",
+      "expo",
+      "gh_pages",
+      "package_devdependencies",
+      "package_devdependencies_babel_cli",
+      "package_devdependencies_eslint_plugin_prefer_arrow",
+      "package_devdependencies_expo",
+      "package_devdependencies_gh_pages"
+    ],
+    "11": [
+      "ref_app_tsx",
+      "ref_expo_tsconfig_base",
+      "ref_node_modules",
+      "ref_src",
+      "ref_typings_d_ts",
+      "tsconfig",
+      "tsconfig_exclude",
+      "tsconfig_extends",
+      "tsconfig_include"
+    ],
+    "12": [
+      "claude",
+      "license",
+      "readme",
+      "src_assets_images_close_android",
+      "src_assets_images_close_ios"
+    ],
+    "13": [
+      "scripts_minify",
+      "scripts_minify_fs",
+      "scripts_minify_minify",
+      "scripts_minify_save",
+      "scripts_minify_stringify"
+    ],
+    "14": [
+      "babel_core",
+      "package_devdependencies_babel_core"
+    ],
+    "15": [
+      "babel_eslint_parser",
+      "package_devdependencies_babel_eslint_parser"
+    ],
+    "16": [
+      "babel_jest",
+      "package_devdependencies_babel_jest"
+    ],
+    "17": [
+      "babel_preset_env",
+      "package_devdependencies_babel_preset_env"
+    ],
+    "18": [
+      "babel_preset_expo",
+      "package_devdependencies_babel_preset_expo"
+    ],
+    "19": [
+      "eslint",
+      "package_devdependencies_eslint"
+    ],
+    "20": [
+      "eslint_config_prettier",
+      "package_devdependencies_eslint_config_prettier"
+    ],
+    "21": [
+      "eslint_plugin_import",
+      "package_devdependencies_eslint_plugin_import"
+    ],
+    "22": [
+      "eslint_plugin_jsdoc",
+      "package_devdependencies_eslint_plugin_jsdoc"
+    ],
+    "23": [
+      "eslint_plugin_react",
+      "package_devdependencies_eslint_plugin_react"
+    ],
+    "24": [
+      "husky",
+      "package_devdependencies_husky"
+    ],
+    "25": [
+      "jest",
+      "package_devdependencies_jest"
+    ],
+    "26": [
+      "jest_expo",
+      "package_devdependencies_jest_expo"
+    ],
+    "27": [
+      "json",
+      "package_devdependencies_json"
+    ],
+    "28": [
+      "package_devdependencies_prettier",
+      "prettier"
+    ],
+    "29": [
+      "package_devdependencies_react_dom",
+      "react_dom"
+    ],
+    "30": [
+      "package_devdependencies_react_native",
+      "react_native"
+    ],
+    "31": [
+      "package_devdependencies_react_native_web",
+      "react_native_web"
+    ],
+    "32": [
+      "package_devdependencies_react_test_renderer",
+      "react_test_renderer"
+    ],
+    "33": [
+      "package_devdependencies_types_jest",
+      "types_jest"
+    ],
+    "34": [
+      "package_devdependencies_types_node_emoji",
+      "types_node_emoji"
+    ],
+    "35": [
+      "package_devdependencies_types_react",
+      "types_react"
+    ],
+    "36": [
+      "package_devdependencies_types_react_native",
+      "types_react_native"
+    ],
+    "37": [
+      "package_devdependencies_types_react_test_renderer",
+      "types_react_test_renderer"
+    ],
+    "38": [
+      "package_devdependencies_typescript",
+      "typescript"
+    ],
+    "39": [
+      "package_devdependencies_typescript_eslint_eslint_plugin",
+      "typescript_eslint_eslint_plugin"
+    ],
+    "40": [
+      "package_devdependencies_typescript_eslint_parser",
+      "typescript_eslint_parser"
+    ],
+    "41": [
+      "package_devdependencies_world_countries",
+      "world_countries"
+    ],
+    "42": [
+      "typings_d",
+      "typings_d_modal_react_native_web"
+    ],
+    "43": [
+      "babel_config"
+    ],
+    "44": [
+      "circleci_config"
+    ],
+    "45": [
+      "code_of_conduct"
+    ],
+    "46": [
+      "eslintrc"
+    ],
+    "47": [
+      "github_funding"
+    ],
+    "48": [
+      "github_stale"
+    ],
+    "49": [
+      "issue_template"
+    ],
+    "50": [
+      "metro_config"
+    ],
+    "51": [
+      "src_assets_images_icon"
+    ],
+    "52": [
+      "src_assets_images_splash"
+    ],
+    "53": [
+      "src_countrycontext_provider_countryprovider_consumer_countryconsumer"
+    ]
+  },
+  "cohesion": {
+    "0": 0.10512820512820513,
+    "1": 0.07254623044096728,
+    "2": 0.11561561561561562,
+    "3": 0.0773109243697479,
+    "4": 0.058823529411764705,
+    "5": 0.06060606060606061,
+    "6": 0.09090909090909091,
+    "7": 0.1,
+    "8": 0.125,
+    "9": 0.2,
+    "10": 0.2222222222222222,
+    "11": 0.2222222222222222,
+    "12": 0.4,
+    "13": 0.5,
+    "14": 1.0,
+    "15": 1.0,
+    "16": 1.0,
+    "17": 1.0,
+    "18": 1.0,
+    "19": 1.0,
+    "20": 1.0,
+    "21": 1.0,
+    "22": 1.0,
+    "23": 1.0,
+    "24": 1.0,
+    "25": 1.0,
+    "26": 1.0,
+    "27": 1.0,
+    "28": 1.0,
+    "29": 1.0,
+    "30": 1.0,
+    "31": 1.0,
+    "32": 1.0,
+    "33": 1.0,
+    "34": 1.0,
+    "35": 1.0,
+    "36": 1.0,
+    "37": 1.0,
+    "38": 1.0,
+    "39": 1.0,
+    "40": 1.0,
+    "41": 1.0,
+    "42": 1.0,
+    "43": 1.0,
+    "44": 1.0,
+    "45": 1.0,
+    "46": 1.0,
+    "47": 1.0,
+    "48": 1.0,
+    "49": 1.0,
+    "50": 1.0,
+    "51": 1.0,
+    "52": 1.0,
+    "53": 1.0
+  },
+  "gods": [
+    {
+      "id": "tsconfig_compileroptions",
+      "label": "compilerOptions",
+      "degree": 30
+    },
+    {
+      "id": "package_scripts",
+      "label": "scripts",
+      "degree": 22
+    },
+    {
+      "id": "ref_react_native",
+      "label": "react-native",
+      "degree": 19
+    },
+    {
+      "id": "app_expo",
+      "label": "expo",
+      "degree": 13
+    },
+    {
+      "id": "src_index_props",
+      "label": "Props",
+      "degree": 13
+    },
+    {
+      "id": "src_countrycontext_countrycontextparam",
+      "label": "CountryContextParam",
+      "degree": 11
+    },
+    {
+      "id": "src_countrypicker_countrypickerprops",
+      "label": "CountryPickerProps",
+      "degree": 11
+    },
+    {
+      "id": "src_types_country",
+      "label": "Country",
+      "degree": 11
+    },
+    {
+      "id": "src_countryservice_getcountriesasync",
+      "label": "getCountriesAsync()",
+      "degree": 10
+    },
+    {
+      "id": "src_types_countrycode",
+      "label": "CountryCode",
+      "degree": 10
+    }
+  ],
+  "surprises": [
+    {
+      "source": "AnimatedModal()",
+      "target": "react",
+      "source_files": [
+        "src/AnimatedModal.tsx",
+        "package.json"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "references",
+      "why": "connects across different repos/directories; bridges separate communities"
+    },
+    {
+      "source": "CountryModal()",
+      "target": "react",
+      "source_files": [
+        "src/CountryModal.tsx",
+        "package.json"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "references",
+      "why": "connects across different repos/directories; bridges separate communities"
+    },
+    {
+      "source": "useContext()",
+      "target": "react",
+      "source_files": [
+        "src/CountryContext.ts",
+        "package.json"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "references",
+      "why": "connects across different repos/directories"
+    },
+    {
+      "source": "CountryModalProvider",
+      "target": "react",
+      "source_files": [
+        "src/CountryModalProvider.tsx",
+        "package.json"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "references",
+      "why": "connects across different repos/directories"
+    },
+    {
+      "source": "FlagType",
+      "target": "CountryCode",
+      "source_files": [
+        "src/Flag.tsx",
+        "src/types.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "references",
+      "why": "bridges separate communities; peripheral node `FlagType` unexpectedly reaches hub `CountryCode`"
+    }
+  ],
+  "questions": [
+    {
+      "type": "bridge_node",
+      "question": "Why does `devDependencies` connect `Development Dependencies` to `Country List UI`, `Project Dependencies`, `Babel Core`, `Babel ESLint Parser`, `Babel Jest Integration`, `Babel Environment Preset`, `Babel Expo Preset`, `ESLint Core`, `ESLint Prettier Config`, `ESLint Import Plugin`, `ESLint JSDoc Plugin`, `ESLint React Plugin`, `Husky Git Hooks`, `Jest Testing Framework`, `Jest Expo Preset`, `JSON Support`, `Prettier Code Formatter`, `React DOM`, `React Native Framework`, `React Native Web`, `React Test Renderer`, `Jest Type Definitions`, `Node Emoji Types`, `React Type Definitions`, `React Native Types`, `React Test Renderer Types`, `TypeScript Language`, `TypeScript ESLint Plugin`, `TypeScript ESLint Parser`, `World Countries Data`?",
+      "why": "High betweenness centrality (0.232) - this node is a cross-community bridge."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `react-native` connect `App Modal Components` to `Country Picker Components`, `Country List UI`, `Project Dependencies`?",
+      "why": "High betweenness centrality (0.169) - this node is a cross-community bridge."
+    },
+    {
+      "type": "bridge_node",
+      "question": "Why does `keywords` connect `Project Dependencies` to `App Modal Components`?",
+      "why": "High betweenness centrality (0.156) - this node is a cross-community bridge."
+    },
+    {
+      "type": "isolated_nodes",
+      "question": "What connects `styles`, `name`, `description` to the rest of the system?",
+      "why": "181 weakly-connected nodes found - possible documentation gaps or missing edges."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Country Picker Components` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.10512820512820513 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Country List UI` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.07254623044096728 - nodes in this community are weakly interconnected."
+    },
+    {
+      "type": "low_cohesion",
+      "question": "Should `Country Data Context` be split into smaller, more focused modules?",
+      "why": "Cohesion score 0.11561561561561562 - nodes in this community are weakly interconnected."
+    }
+  ]
+}

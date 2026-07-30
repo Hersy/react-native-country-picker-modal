@@ -1,0 +1,2572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>react-native-country-picker-modal — Complete Call Flow &amp; Architecture Documentation</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<style>
+:root {
+  --bg: #0f172a; --surface: #1e293b; --border: #334155;
+  --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8;
+  --warn: #fbbf24; --err: #f87171; --ok: #34d399;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+.container { max-width: 1200px; margin: 0 auto; padding: 40px 24px; }
+h1 { font-size: 2.4rem; margin-bottom: 8px; background: linear-gradient(135deg, var(--accent), #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+h2 { font-size: 1.7rem; margin: 48px 0 16px; padding-bottom: 8px; border-bottom: 2px solid var(--accent); }
+h3 { font-size: 1.25rem; margin: 32px 0 12px; color: var(--accent); }
+h4 { font-size: 1.05rem; margin: 20px 0 8px; color: var(--warn); }
+p { margin: 8px 0; color: var(--muted); }
+.subtitle { color: var(--muted); font-size: 1.1rem; margin-bottom: 32px; }
+.mermaid { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px; margin: 20px 0; overflow-x: auto; position: relative; }
+.mermaid.is-enhanced { padding: 0; overflow: hidden; min-height: 260px; }
+.mermaid-viewport { padding: 54px 24px 24px; overflow: hidden; cursor: grab; touch-action: none; min-height: 260px; }
+.mermaid-viewport.is-dragging { cursor: grabbing; }
+.mermaid-viewport svg { max-width: none !important; height: auto; transform-origin: 0 0; transition: transform 120ms ease; }
+.mermaid-toolbar { position: absolute; top: 10px; right: 10px; z-index: 3; display: flex; align-items: center; gap: 6px; padding: 6px; background: rgba(15,23,42,0.92); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.28); }
+.mermaid-toolbar button, .mermaid-toolbar .zoom-level { height: 28px; min-width: 32px; border: 1px solid var(--border); border-radius: 6px; background: #1e293b; color: var(--text); font: 600 0.78rem system-ui, sans-serif; display: inline-flex; align-items: center; justify-content: center; }
+.mermaid-toolbar button { cursor: pointer; }
+.mermaid-toolbar button:hover { border-color: var(--accent); color: var(--accent); }
+.mermaid-toolbar .zoom-level { min-width: 52px; color: var(--muted); background: transparent; }
+.call-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 0.92rem; }
+.call-table th { background: #1a2744; color: var(--accent); text-align: left; padding: 10px 14px; border: 1px solid var(--border); }
+.call-table td { padding: 8px 14px; border: 1px solid var(--border); vertical-align: top; }
+.call-table tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; font-weight: 600; }
+.tag-async { background: #7c3aed33; color: #a78bfa; }
+.tag-class { background: #05966933; color: var(--ok); }
+.tag-func { background: #2563eb33; color: var(--accent); }
+.tag-cmd { background: #d9770633; color: var(--warn); }
+.tag-endpoint { background: #dc262633; color: var(--err); }
+.tag-hook { background: #db277733; color: #f472b6; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px; margin: 16px 0; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin: 16px 0; }
+.arrow-chain { font-family: 'Fira Code', monospace; font-size: 0.85rem; color: var(--accent); padding: 10px; background: rgba(56,189,248,0.06); border-radius: 6px; }
+code { font-family: 'Fira Code', 'Cascadia Code', monospace; background: rgba(255,255,255,0.06); padding: 1px 6px; border-radius: 3px; font-size: 0.88em; }
+ul, ol { margin: 8px 0 8px 24px; color: var(--muted); }
+li { margin: 4px 0; }
+a { color: var(--accent); }
+hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+.nav { position: sticky; top: 0; background: var(--bg); z-index: 10; padding: 12px 0; border-bottom: 1px solid var(--border); display: flex; gap: 20px; flex-wrap: wrap; font-size: 0.9rem; }
+.nav a { text-decoration: none; }
+.nav a:hover { text-decoration: underline; }
+@media (max-width: 768px) { .container { padding: 16px; } h1 { font-size: 1.8rem; } }
+
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>react-native-country-picker-modal — Complete Call Flow &amp; Architecture Documentation</h1>
+<p class="subtitle">Generated from graphify knowledge graph: 382 nodes, 549 edges, 54 communities. Commit: 851cfec</p>
+
+<div class="nav">
+    <a href="#overview">Architecture Overview</a>
+    <a href="#extract-pipeline">Extraction Pipeline</a>
+    <a href="#build-graph">Graph Build</a>
+    <a href="#cli-skills">CLI &amp; Skill Installers</a>
+    <a href="#tests-fixtures">Tests &amp; Fixtures</a>
+    <a href="#country-data-context">Country Data Context</a>
+    <a href="#app-modal-components">App Modal Components</a>
+    <a href="#country-data-transformation">Country Data Transformation</a>
+    <a href="#file-minification-utilities">File Minification Utilities</a>
+    <a href="#web-modal-typings">Web Modal Typings</a>
+    <a href="#babel-configuration">Babel Configuration</a>
+    <a href="#circleci-workflow">CircleCI Workflow</a>
+    <a href="#other">Other</a>
+</div>
+
+<!-- ====== Architecture Overview ====== -->
+<h2 id="overview">1. Architecture Overview</h2>
+
+<div class="mermaid">
+
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    EXTRACT_PIPELINE_5F350230("Extraction Pipeline<br/><small>8 nodes</small>")
+    class EXTRACT_PIPELINE_5F350230 module;
+    BUILD_GRAPH_321CBB04("Graph Build<br/><small>225 nodes</small>")
+    class BUILD_GRAPH_321CBB04 module;
+    CLI_SKILLS_9964CBB8("CLI &amp; Skill Installers<br/><small>5 nodes</small>")
+    class CLI_SKILLS_9964CBB8 module;
+    TESTS_FIXTURES_B84B1DCC("Tests &amp; Fixtures<br/><small>44 nodes</small>")
+    class TESTS_FIXTURES_B84B1DCC module;
+    COUNTRY_DATA_CONTEXT_7F93F114("Country Data Context<br/><small>37 nodes</small>")
+    class COUNTRY_DATA_CONTEXT_7F93F114 module;
+    APP_MODAL_COMPONENTS_632918DD("App Modal Components<br/><small>35 nodes</small>")
+    class APP_MODAL_COMPONENTS_632918DD module;
+    COUNTRY_DATA_TRANSFORMATION_BEB33282("Country Data Transformation<br/><small>10 nodes</small>")
+    class COUNTRY_DATA_TRANSFORMATION_BEB33282 module;
+    FILE_MINIFICATION_UTILITIES_8A1F896D("File Minification Utilities<br/><small>5 nodes</small>")
+    class FILE_MINIFICATION_UTILITIES_8A1F896D module;
+    WEB_MODAL_TYPINGS_BBF75873("Web Modal Typings<br/><small>2 nodes</small>")
+    class WEB_MODAL_TYPINGS_BBF75873 module;
+    BABEL_CONFIGURATION_B6BFE55D("Babel Configuration<br/><small>1 nodes</small>")
+    class BABEL_CONFIGURATION_B6BFE55D module;
+    CIRCLECI_WORKFLOW_0C9816A0("CircleCI Workflow<br/><small>1 nodes</small>")
+    class CIRCLECI_WORKFLOW_0C9816A0 module;
+    OTHER_D0941E68("Other<br/><small>9 nodes</small>")
+    class OTHER_D0941E68 module;
+    BUILD_GRAPH_321CBB04 -->|imports x19| TESTS_FIXTURES_B84B1DCC
+    APP_MODAL_COMPONENTS_632918DD -->|imports x17| TESTS_FIXTURES_B84B1DCC
+    COUNTRY_DATA_CONTEXT_7F93F114 -->|imports x14| TESTS_FIXTURES_B84B1DCC
+    APP_MODAL_COMPONENTS_632918DD -->|imports x8| BUILD_GRAPH_321CBB04
+    COUNTRY_DATA_CONTEXT_7F93F114 -->|imports x5| BUILD_GRAPH_321CBB04
+    TESTS_FIXTURES_B84B1DCC -->|imports x5| COUNTRY_DATA_CONTEXT_7F93F114
+    BUILD_GRAPH_321CBB04 -->|imports x4| APP_MODAL_COMPONENTS_632918DD
+    BUILD_GRAPH_321CBB04 -->|contains x4| EXTRACT_PIPELINE_5F350230
+    BUILD_GRAPH_321CBB04 -->|imports x3| COUNTRY_DATA_CONTEXT_7F93F114
+    TESTS_FIXTURES_B84B1DCC -->|imports x2| BUILD_GRAPH_321CBB04
+    APP_MODAL_COMPONENTS_632918DD -->|imports| COUNTRY_DATA_CONTEXT_7F93F114
+    TESTS_FIXTURES_B84B1DCC -->|imports| APP_MODAL_COMPONENTS_632918DD
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h4>Architecture Layers</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>Layer</th><th>Nodes</th><th>Communities</th></tr>
+      <tr><td>Extraction Pipeline</td><td>8</td><td><code>15, 38, 39, 40</code></td></tr><tr><td>Graph Build</td><td>225</td><td><code>1, 4, 5, 6, 7, 8, 10, 11, 14, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 33, 34, 35, 36, 41</code></td></tr><tr><td>CLI &amp; Skill Installers</td><td>5</td><td><code>12</code></td></tr><tr><td>Tests &amp; Fixtures</td><td>44</td><td><code>0, 32, 37</code></td></tr><tr><td>Country Data Context</td><td>37</td><td><code>2</code></td></tr><tr><td>App Modal Components</td><td>35</td><td><code>3</code></td></tr><tr><td>Country Data Transformation</td><td>10</td><td><code>9</code></td></tr><tr><td>File Minification Utilities</td><td>5</td><td><code>13</code></td></tr><tr><td>Web Modal Typings</td><td>2</td><td><code>42</code></td></tr><tr><td>Babel Configuration</td><td>1</td><td><code>43</code></td></tr><tr><td>CircleCI Workflow</td><td>1</td><td><code>44</code></td></tr><tr><td>Other</td><td>9</td><td><code>45, 46, 47, 48, 49, 50, 51, 52, 53</code></td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Core Flow</h4>
+    <div class="arrow-chain">CLI &amp; Skill Installers -&gt; Extraction Pipeline -&gt; Graph Build -&gt; Tests &amp; Fixtures -&gt; Country Data Context -&gt; App Modal Components -&gt; Country Data Transformation</div>
+  </div>
+</div>
+<div class="grid">
+  <div class="card">
+    <h4>Graph Report Highlights</h4>
+    <ul>
+      <li>382 nodes · 549 edges · 54 communities (21 shown, 33 thin omitted)</li>
+      <li>Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 16 edges (avg confidence: 0.74)</li>
+      <li>Token cost: 0 input · 0 output</li>
+      <li>1. `compilerOptions` - 30 edges</li>
+      <li>2. `scripts` - 22 edges</li>
+      <li>3. `react-native` - 19 edges</li>
+    </ul>
+  </div>
+</div>
+<hr>
+<!-- ====== 2. Extraction Pipeline ====== -->
+<h2 id="extract-pipeline">2. Extraction Pipeline</h2>
+<p>Extraction Pipeline groups implementation around eslint, packagejson, typescript, parser, mostly in package.json. This section covers 8 nodes and 4 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: Extraction Pipeline (8 nodes, 4 edges)
+    package_devdependencies_babel_eslint_parser_3f77cdfd("@babel/eslint-parser<br/><small>package.json</small>")
+    package_devdependencies_typescript_6defc6cf("typescript<br/><small>package.json</small>")
+    package_devdependencies_typescript_eslint_eslint_ce56796c("@typescript-eslint/eslint-plugin<br/><small>package.json</small>")
+    package_devdependencies_typescript_eslint_parser_7f659fa9("@typescript-eslint/parser<br/><small>package.json</small>")
+    babel_eslint_parser_d01e41f4("@babel/eslint-parser<br/><small>package.json</small>")
+    typescript_eslint_eslint_plugin_a53483ef("@typescript-eslint/eslint-plugin<br/><small>package.json</small>")
+    typescript_eslint_parser_e3843c67("@typescript-eslint/parser<br/><small>package.json</small>")
+    typescript_fb9da861("typescript<br/><small>package.json</small>")
+    package_devdependencies_babel_eslint_parser_3f77cdfd -->|imports| babel_eslint_parser_d01e41f4
+    package_devdependencies_typescript_eslint_eslint_ce56796c -->|imports| typescript_eslint_eslint_plugin_a53483ef
+    package_devdependencies_typescript_eslint_parser_7f659fa9 -->|imports| typescript_eslint_parser_e3843c67
+    package_devdependencies_typescript_6defc6cf -->|imports| typescript_fb9da861
+    class package_devdependencies_babel_eslint_parser_3f77cdfd function;
+    class package_devdependencies_typescript_6defc6cf function;
+    class package_devdependencies_typescript_eslint_eslint_ce56796c function;
+    class package_devdependencies_typescript_eslint_parser_7f659fa9 function;
+    class babel_eslint_parser_d01e41f4 function;
+    class typescript_eslint_eslint_plugin_a53483ef function;
+    class typescript_eslint_parser_e3843c67 function;
+    class typescript_fb9da861 function;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>@babel/eslint-parser</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>@babel/eslint-parser</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>@babel/eslint-parser node in package.json.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>@babel/eslint-parser</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>@babel/eslint-parser</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>No direct outbound edge</td>
+  <td>@babel/eslint-parser node in package.json.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>typescript</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>typescript</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>typescript node in package.json.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>typescript</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>typescript</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>No direct outbound edge</td>
+  <td>typescript node in package.json.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>@typescript-eslint/eslint-plugin</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>@typescript-eslint/eslint-plugin</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>@typescript-eslint/eslint-plugin node in package.json.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>@typescript-eslint/eslint-plugin</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>@typescript-eslint/eslint-plugin</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>No direct outbound edge</td>
+  <td>@typescript-eslint/eslint-plugin node in package.json.</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><code>@typescript-eslint/parser</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>@typescript-eslint/parser</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>@typescript-eslint/parser node in package.json.</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><code>@typescript-eslint/parser</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>@typescript-eslint/parser</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>No direct outbound edge</td>
+  <td>@typescript-eslint/parser node in package.json.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>package.json</code></td><td>8 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: imports x4. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 3. Graph Build ====== -->
+<h2 id="build-graph">3. Graph Build</h2>
+<p>Graph Build groups implementation around packagejson, tsconfigjson, appjson, react, mostly in package.json, tsconfig.json, app.json. This section covers 225 nodes and 236 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: Graph Build (225 nodes, 236 edges)
+    subgraph build_graph_src_CountryList_tsx_98555557["src/CountryList.tsx"]
+        src_countrylist_6de6291e("CountryList.tsx")
+        src_countrylist_letterprops_scrollto_b18641a3("scrollTo()<br/><small>src/CountryList.tsx</small>")
+        src_countrylist_countrylist_da2415e1("CountryList()<br/><small>src/CountryList.tsx</small>")
+        src_countrylist_letterprops_4d1d7e5d("LetterProps<br/><small>src/CountryList.tsx</small>")
+        src_countrylist_letter_c647d656("Letter()<br/><small>src/CountryList.tsx</small>")
+        src_countrylist_countryitemprops_b144742c("CountryItemProps<br/><small>src/CountryList.tsx</small>")
+        src_countrylist_countryitemprops_onselect_0559ee1b("onSelect()<br/><small>src/CountryList.tsx</small>")
+        src_countrylist_countryitem_03938f63("CountryItem()<br/><small>src/CountryList.tsx</small>")
+        src_countrylist_countrylistprops_onselect_97097e3c("onSelect()<br/><small>src/CountryList.tsx</small>")
+        src_countrylist_renderitem_c62617f3("renderItem()<br/><small>src/CountryList.tsx</small>")
+        src_countrylist_countrylistprops_71ce8a81("CountryListProps<br/><small>src/CountryList.tsx</small>")
+    end
+    subgraph build_graph_package_json_4e40bfbd["package.json"]
+        package_dependencies_callstack_react_theme_provi_9ef5eac5("@callstack/react-theme-provider<br/><small>package.json</small>")
+        package_dependencies_fuse_js_cf6c66f0("fuse.js<br/><small>package.json</small>")
+        package_dependencies_node_emoji_b53ccc71("node-emoji<br/><small>package.json</small>")
+        callstack_react_theme_provider_8fed43d7("@callstack/react-theme-provider<br/><small>package.json</small>")
+    end
+    subgraph build_graph_src_FlagButton_tsx_5aa0a6f5["src/FlagButton.tsx"]
+        src_flagbutton_flagbuttonprops_8559c735("FlagButtonProps<br/><small>src/FlagButton.tsx</small>")
+        src_flagbutton_flagbuttonprops_onopen_4d2420df("onOpen()<br/><small>src/FlagButton.tsx</small>")
+    end
+    src_countrycontext_usecontext_ef32613d("useContext()<br/><small>src/CountryContext.ts</small>")
+    src_countrycontext_usecontext_ef32613d -->|calls| src_countrylist_countrylist_da2415e1
+    src_countrylist_letterprops_4d1d7e5d -->|method| src_countrylist_letterprops_scrollto_b18641a3
+    src_countrylist_letterprops_scrollto_b18641a3 -->|calls| src_countrylist_countrylist_da2415e1
+    src_countrylist_letterprops_scrollto_b18641a3 -->|calls| src_countrylist_letter_c647d656
+    src_countrylist_countryitemprops_b144742c -->|method| src_countrylist_countryitemprops_onselect_0559ee1b
+    src_countrylist_countryitem_03938f63 -->|calls| src_countrylist_countrylistprops_onselect_97097e3c
+    src_countrylist_renderitem_c62617f3 -->|calls| src_countrylist_countrylist_da2415e1
+    src_countrylist_countrylistprops_71ce8a81 -->|method| src_countrylist_countrylistprops_onselect_97097e3c
+    src_flagbutton_flagbuttonprops_8559c735 -->|method| src_flagbutton_flagbuttonprops_onopen_4d2420df
+    package_dependencies_callstack_react_theme_provi_9ef5eac5 -->|imports| callstack_react_theme_provider_8fed43d7
+    src_countrycontext_usecontext_ef32613d -->|imports| src_countrylist_6de6291e
+    %% Omitted for readability: 207 nodes, 0 edges
+    class src_countrylist_6de6291e ui;
+    class src_countrylist_letterprops_scrollto_b18641a3 ui;
+    class src_countrylist_countrylist_da2415e1 ui;
+    class src_countrylist_letterprops_4d1d7e5d ui;
+    class src_countrylist_letter_c647d656 ui;
+    class src_countrylist_countryitemprops_b144742c ui;
+    class src_countrylist_countryitemprops_onselect_0559ee1b ui;
+    class src_countrylist_countryitem_03938f63 ui;
+    class src_countrylist_countrylistprops_onselect_97097e3c ui;
+    class src_countrylist_renderitem_c62617f3 ui;
+    class src_countrylist_countrylistprops_71ce8a81 ui;
+    class package_dependencies_callstack_react_theme_provi_9ef5eac5 function;
+    class package_dependencies_fuse_js_cf6c66f0 module;
+    class package_dependencies_node_emoji_b53ccc71 function;
+    class callstack_react_theme_provider_8fed43d7 function;
+    class src_flagbutton_flagbuttonprops_8559c735 ui;
+    class src_flagbutton_flagbuttonprops_onopen_4d2420df ui;
+    class src_countrycontext_usecontext_ef32613d ui;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>react</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>react</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>react node in package.json.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>react</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>react</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>No direct outbound edge</td>
+  <td>react node in package.json.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>useContext()</code><br><small style="color:var(--muted)">src/CountryContext.ts</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>CountryList()</code><br><small style="color:var(--muted)">src/CountryList.tsx</small><br><code>CountryList.tsx</code><br><small style="color:var(--muted)">src/CountryList.tsx</small><br><code>Flag.tsx</code><br><small style="color:var(--muted)">src/Flag.tsx</small><br>+1 more</td>
+  <td>useContext() node in src/CountryContext.ts.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>CountryList.tsx</code><br><small style="color:var(--muted)">src/CountryList.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>useContext()</code><br><small style="color:var(--muted)">src/CountryContext.ts</small></td>
+  <td><code>CountryText()</code><br><small style="color:var(--muted)">src/CountryText.tsx</small><br><code>CountryText.tsx</code><br><small style="color:var(--muted)">src/CountryText.tsx</small><br><code>Flag()</code><br><small style="color:var(--muted)">src/Flag.tsx</small><br>+2 more</td>
+  <td>Module file in src/CountryList.tsx.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>styles</code><br><small style="color:var(--muted)">src/CountryList.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>styles node in src/CountryList.tsx.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>LetterProps</code><br><small style="color:var(--muted)">src/CountryList.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>scrollTo()</code><br><small style="color:var(--muted)">src/CountryList.tsx</small></td>
+  <td>LetterProps node in src/CountryList.tsx.</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><code>.scrollTo()</code><br><small style="color:var(--muted)">src/CountryList.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>LetterProps</code><br><small style="color:var(--muted)">src/CountryList.tsx</small></td>
+  <td><code>CountryList()</code><br><small style="color:var(--muted)">src/CountryList.tsx</small><br><code>Letter()</code><br><small style="color:var(--muted)">src/CountryList.tsx</small></td>
+  <td>.scrollTo() node in src/CountryList.tsx.</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><code>Letter()</code><br><small style="color:var(--muted)">src/CountryList.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>scrollTo()</code><br><small style="color:var(--muted)">src/CountryList.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Letter() node in src/CountryList.tsx.</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td><code>CountryItemProps</code><br><small style="color:var(--muted)">src/CountryList.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>onSelect()</code><br><small style="color:var(--muted)">src/CountryList.tsx</small></td>
+  <td>CountryItemProps node in src/CountryList.tsx.</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td><code>.onSelect()</code><br><small style="color:var(--muted)">src/CountryList.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>CountryItemProps</code><br><small style="color:var(--muted)">src/CountryList.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>.onSelect() node in src/CountryList.tsx.</td>
+</tr>
+<tr>
+  <td>11</td>
+  <td><code>CountryItem()</code><br><small style="color:var(--muted)">src/CountryList.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>onSelect()</code><br><small style="color:var(--muted)">src/CountryList.tsx</small></td>
+  <td>CountryItem() node in src/CountryList.tsx.</td>
+</tr>
+<tr>
+  <td>12</td>
+  <td><code>MemoCountryItem</code><br><small style="color:var(--muted)">src/CountryList.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>MemoCountryItem node in src/CountryList.tsx.</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td><code>renderItem()</code><br><small style="color:var(--muted)">src/CountryList.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>CountryList()</code><br><small style="color:var(--muted)">src/CountryList.tsx</small></td>
+  <td>renderItem() node in src/CountryList.tsx.</td>
+</tr>
+<tr>
+  <td>14</td>
+  <td><code>CountryListProps</code><br><small style="color:var(--muted)">src/CountryList.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>onSelect()</code><br><small style="color:var(--muted)">src/CountryList.tsx</small></td>
+  <td>CountryListProps node in src/CountryList.tsx.</td>
+</tr>
+<tr>
+  <td>15</td>
+  <td><code>.onSelect()</code><br><small style="color:var(--muted)">src/CountryList.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>CountryItem()</code><br><small style="color:var(--muted)">src/CountryList.tsx</small><br><code>CountryListProps</code><br><small style="color:var(--muted)">src/CountryList.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>.onSelect() node in src/CountryList.tsx.</td>
+</tr>
+<tr>
+  <td>16</td>
+  <td><code>ItemSeparatorComponent()</code><br><small style="color:var(--muted)">src/CountryList.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>ItemSeparatorComponent() node in src/CountryList.tsx.</td>
+</tr>
+<tr>
+  <td>17</td>
+  <td><code>{ height }</code><br><small style="color:var(--muted)">src/CountryList.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>{ height } node in src/CountryList.tsx.</td>
+</tr>
+<tr>
+  <td>18</td>
+  <td><code>CountryList()</code><br><small style="color:var(--muted)">src/CountryList.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>renderItem()</code><br><small style="color:var(--muted)">src/CountryList.tsx</small><br><code>scrollTo()</code><br><small style="color:var(--muted)">src/CountryList.tsx</small><br><code>useContext()</code><br><small style="color:var(--muted)">src/CountryContext.ts</small></td>
+  <td>No direct outbound edge</td>
+  <td>CountryList() node in src/CountryList.tsx.</td>
+</tr>
+<tr>
+  <td>19</td>
+  <td><code>CountryModalProvider</code><br><small style="color:var(--muted)">src/CountryModalProvider.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>CountryModalProvider node in src/CountryModalProvider.tsx.</td>
+</tr>
+<tr>
+  <td>20</td>
+  <td><code>CountryText.tsx</code><br><small style="color:var(--muted)">src/CountryText.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>CountryList.tsx</code><br><small style="color:var(--muted)">src/CountryList.tsx</small></td>
+  <td><code>FlagButton.tsx</code><br><small style="color:var(--muted)">src/FlagButton.tsx</small></td>
+  <td>Module file in src/CountryText.tsx.</td>
+</tr>
+<tr>
+  <td>21</td>
+  <td><code>CountryText()</code><br><small style="color:var(--muted)">src/CountryText.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>CountryList.tsx</code><br><small style="color:var(--muted)">src/CountryList.tsx</small></td>
+  <td><code>FlagButton.tsx</code><br><small style="color:var(--muted)">src/FlagButton.tsx</small></td>
+  <td>CountryText() node in src/CountryText.tsx.</td>
+</tr>
+<tr>
+  <td>22</td>
+  <td><code>Emoji.tsx</code><br><small style="color:var(--muted)">src/Emoji.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>Flag.tsx</code><br><small style="color:var(--muted)">src/Flag.tsx</small></td>
+  <td>Module file in src/Emoji.tsx.</td>
+</tr>
+<tr>
+  <td>23</td>
+  <td><code>Emoji</code><br><small style="color:var(--muted)">src/Emoji.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>Flag.tsx</code><br><small style="color:var(--muted)">src/Flag.tsx</small></td>
+  <td>Emoji node in src/Emoji.tsx.</td>
+</tr>
+<tr>
+  <td>24</td>
+  <td><code>Flag.tsx</code><br><small style="color:var(--muted)">src/Flag.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>CountryList.tsx</code><br><small style="color:var(--muted)">src/CountryList.tsx</small><br><code>Emoji</code><br><small style="color:var(--muted)">src/Emoji.tsx</small><br><code>Emoji.tsx</code><br><small style="color:var(--muted)">src/Emoji.tsx</small><br>+1 more</td>
+  <td><code>FlagButton.tsx</code><br><small style="color:var(--muted)">src/FlagButton.tsx</small></td>
+  <td>Module file in src/Flag.tsx.</td>
+</tr>
+<tr>
+  <td>25</td>
+  <td><code>styles</code><br><small style="color:var(--muted)">src/Flag.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>styles node in src/Flag.tsx.</td>
+</tr>
+<tr>
+  <td>26</td>
+  <td><code>FlagType</code><br><small style="color:var(--muted)">src/Flag.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>FlagType node in src/Flag.tsx.</td>
+</tr>
+<tr>
+  <td>27</td>
+  <td><code>ImageFlag</code><br><small style="color:var(--muted)">src/Flag.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>ImageFlag node in src/Flag.tsx.</td>
+</tr>
+<tr>
+  <td>28</td>
+  <td><code>EmojiFlag</code><br><small style="color:var(--muted)">src/Flag.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>EmojiFlag node in src/Flag.tsx.</td>
+</tr>
+<tr>
+  <td>29</td>
+  <td><code>Flag()</code><br><small style="color:var(--muted)">src/Flag.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>CountryList.tsx</code><br><small style="color:var(--muted)">src/CountryList.tsx</small></td>
+  <td><code>FlagButton.tsx</code><br><small style="color:var(--muted)">src/FlagButton.tsx</small></td>
+  <td>Flag() node in src/Flag.tsx.</td>
+</tr>
+<tr>
+  <td>30</td>
+  <td><code>FlagButton.tsx</code><br><small style="color:var(--muted)">src/FlagButton.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>CountryText()</code><br><small style="color:var(--muted)">src/CountryText.tsx</small><br><code>CountryText.tsx</code><br><small style="color:var(--muted)">src/CountryText.tsx</small><br><code>Flag()</code><br><small style="color:var(--muted)">src/Flag.tsx</small><br>+2 more</td>
+  <td>No direct outbound edge</td>
+  <td>Module file in src/FlagButton.tsx.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>package.json</code></td><td>126 nodes</td></tr>
+<tr><td><code>tsconfig.json</code></td><td>43 nodes</td></tr>
+<tr><td><code>app.json</code></td><td>20 nodes</td></tr>
+<tr><td><code>src/CountryList.tsx</code></td><td>15 nodes</td></tr>
+<tr><td><code>src/FlagButton.tsx</code></td><td>7 nodes</td></tr>
+<tr><td><code>src/Flag.tsx</code></td><td>6 nodes</td></tr>
+<tr><td><code>src/CountryText.tsx</code></td><td>2 nodes</td></tr>
+<tr><td><code>src/Emoji.tsx</code></td><td>2 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x153, imports x40, extends x24, calls x5. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 4. CLI & Skill Installers ====== -->
+<h2 id="cli-skills">4. CLI &amp; Skill Installers</h2>
+<p>CLI &amp; Skill Installers groups implementation around claudemd, licensemd, readmemd, close, mostly in CLAUDE.md, LICENSE.md, README.md. This section covers 5 nodes and 4 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: CLI &amp; Skill Installers (5 nodes, 4 edges)
+    claude_f1dda22f("CLAUDE.md")
+    license_23457129("LICENSE.md")
+    readme_f78a71af("README.md")
+    src_assets_images_close_android_932794ef("Android Close Icon<br/><small>assets/images/close.android.png</small>")
+    src_assets_images_close_ios_0a567ae5("iOS Close Icon<br/><small>assets/images/close.ios.png</small>")
+    license_23457129 -->|references| readme_f78a71af
+    readme_f78a71af -->|references| src_assets_images_close_android_932794ef
+    readme_f78a71af -->|references| src_assets_images_close_ios_0a567ae5
+    class claude_f1dda22f concept;
+    class license_23457129 concept;
+    class readme_f78a71af concept;
+    class src_assets_images_close_android_932794ef klass;
+    class src_assets_images_close_ios_0a567ae5 function;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>CLAUDE.md</code><br><small style="color:var(--muted)">CLAUDE.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing CLAUDE.md.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>LICENSE.md</code><br><small style="color:var(--muted)">LICENSE.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing LICENSE.md.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>README.md</code><br><small style="color:var(--muted)">README.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing README.md.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>Android Close Icon</code><br><small style="color:var(--muted)">assets/images/close.android.png</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Android Close Icon node in assets/images/close.android.png.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>iOS Close Icon</code><br><small style="color:var(--muted)">assets/images/close.ios.png</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>iOS Close Icon node in assets/images/close.ios.png.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>CLAUDE.md</code></td><td>1 nodes</td></tr>
+<tr><td><code>LICENSE.md</code></td><td>1 nodes</td></tr>
+<tr><td><code>README.md</code></td><td>1 nodes</td></tr>
+<tr><td><code>assets/images/close.android.png</code></td><td>1 nodes</td></tr>
+<tr><td><code>assets/images/close.ios.png</code></td><td>1 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: references x3. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 5. Tests & Fixtures ====== -->
+<h2 id="tests-fixtures">5. Tests &amp; Fixtures</h2>
+<p>Tests &amp; Fixtures groups implementation around countrypickertsx, indextsx, headermodaltsx, countryfiltertsx, mostly in src/CountryPicker.tsx, src/index.tsx, src/HeaderModal.tsx. This section covers 44 nodes and 84 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: Tests &amp; Fixtures (44 nodes, 84 edges)
+    subgraph tests_fixtures_src_CountryPicker_tsx_4c33178b["src/CountryPicker.tsx"]
+        src_countrypicker_countrypickerprops_bdf147be("CountryPickerProps<br/><small>src/CountryPicker.tsx</small>")
+        src_countrypicker_b7936911("CountryPicker.tsx")
+        src_countrypicker_renderfilter_1a8fa373("renderFilter()<br/><small>src/CountryPicker.tsx</small>")
+        src_countrypicker_renderflagbuttonprops_feb569cb("RenderFlagButtonProps<br/><small>src/CountryPicker.tsx</small>")
+        src_countrypicker_renderflagbuttonprops_renderfl_ab8c29df("renderFlagButton()<br/><small>src/CountryPicker.tsx</small>")
+        src_countrypicker_rendercountryfilterprops_5d37f69b("RenderCountryFilterProps<br/><small>src/CountryPicker.tsx</small>")
+        src_countrypicker_rendercountryfilterprops_rende_47113098("renderCountryFilter()<br/><small>src/CountryPicker.tsx</small>")
+        src_countrypicker_renderflagbutton_d0bb082a("renderFlagButton()<br/><small>src/CountryPicker.tsx</small>")
+        src_countrypicker_countrypickerprops_renderflagb_0dd8c1f6("renderFlagButton()<br/><small>src/CountryPicker.tsx</small>")
+        src_countrypicker_countrypicker_f082e727("CountryPicker()<br/><small>src/CountryPicker.tsx</small>")
+        src_countrypicker_countrypickerprops_rendercount_324bb3ba("renderCountryFilter()<br/><small>src/CountryPicker.tsx</small>")
+        src_countrypicker_countrypickerprops_onclose_18d1fadf("onClose()<br/><small>src/CountryPicker.tsx</small>")
+        src_countrypicker_countrypickerprops_onopen_549094ae("onOpen()<br/><small>src/CountryPicker.tsx</small>")
+        src_countrypicker_countrypickerprops_onselect_b17e9bc7("onSelect()<br/><small>src/CountryPicker.tsx</small>")
+    end
+    subgraph tests_fixtures_src_HeaderModal_tsx_795c8914["src/HeaderModal.tsx"]
+        src_headermodal_headermodalprops_33659426("HeaderModalProps<br/><small>src/HeaderModal.tsx</small>")
+        src_headermodal_headermodalprops_onclose_aa1216c0("onClose()<br/><small>src/HeaderModal.tsx</small>")
+    end
+    src_countryfilter_countryfilterprops_8f42105d("CountryFilterProps<br/><small>src/CountryFilter.tsx</small>")
+    src_index_props_1e0faf5d("Props<br/><small>src/index.tsx</small>")
+    src_countrypicker_renderflagbuttonprops_feb569cb -->|method| src_countrypicker_renderflagbuttonprops_renderfl_ab8c29df
+    src_countrypicker_rendercountryfilterprops_5d37f69b -->|method| src_countrypicker_rendercountryfilterprops_rende_47113098
+    src_countrypicker_renderflagbutton_d0bb082a -->|calls| src_countrypicker_countrypickerprops_renderflagb_0dd8c1f6
+    src_countrypicker_renderfilter_1a8fa373 -->|calls| src_countrypicker_countrypicker_f082e727
+    src_countrypicker_renderfilter_1a8fa373 -->|calls| src_countrypicker_countrypickerprops_rendercount_324bb3ba
+    src_countrypicker_countrypickerprops_bdf147be -->|method| src_countrypicker_countrypickerprops_onclose_18d1fadf
+    src_countrypicker_countrypickerprops_bdf147be -->|method| src_countrypicker_countrypickerprops_onopen_549094ae
+    src_countrypicker_countrypickerprops_bdf147be -->|method| src_countrypicker_countrypickerprops_onselect_b17e9bc7
+    src_countrypicker_countrypickerprops_bdf147be -->|method| src_countrypicker_countrypickerprops_rendercount_324bb3ba
+    src_countrypicker_countrypickerprops_bdf147be -->|method| src_countrypicker_countrypickerprops_renderflagb_0dd8c1f6
+    src_countrypicker_countrypickerprops_renderflagb_0dd8c1f6 -->|calls| src_countrypicker_countrypicker_f082e727
+    src_countrypicker_countrypickerprops_onselect_b17e9bc7 -->|calls| src_countrypicker_countrypicker_f082e727
+    src_countrypicker_countrypickerprops_onclose_18d1fadf -->|calls| src_countrypicker_countrypicker_f082e727
+    src_headermodal_headermodalprops_33659426 -->|method| src_headermodal_headermodalprops_onclose_aa1216c0
+    src_countryfilter_countryfilterprops_8f42105d -->|imports| src_countrypicker_b7936911
+    %% Omitted for readability: 26 nodes, 0 edges
+    class src_countrypicker_countrypickerprops_bdf147be ui;
+    class src_countrypicker_b7936911 ui;
+    class src_countrypicker_renderfilter_1a8fa373 ui;
+    class src_countrypicker_renderflagbuttonprops_feb569cb ui;
+    class src_countrypicker_renderflagbuttonprops_renderfl_ab8c29df ui;
+    class src_countrypicker_rendercountryfilterprops_5d37f69b ui;
+    class src_countrypicker_rendercountryfilterprops_rende_47113098 ui;
+    class src_countrypicker_renderflagbutton_d0bb082a ui;
+    class src_countrypicker_countrypickerprops_renderflagb_0dd8c1f6 ui;
+    class src_countrypicker_countrypicker_f082e727 ui;
+    class src_countrypicker_countrypickerprops_rendercount_324bb3ba ui;
+    class src_countrypicker_countrypickerprops_onclose_18d1fadf ui;
+    class src_countrypicker_countrypickerprops_onopen_549094ae ui;
+    class src_countrypicker_countrypickerprops_onselect_b17e9bc7 ui;
+    class src_headermodal_headermodalprops_33659426 ui;
+    class src_headermodal_headermodalprops_onclose_aa1216c0 ui;
+    class src_countryfilter_countryfilterprops_8f42105d ui;
+    class src_index_props_1e0faf5d ui;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>CountryPicker.test.tsx</code><br><small style="color:var(--muted)">__tests__/CountryPicker.test.tsx</small></td>
+  <td><span class="tag tag-func">Test</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>index.tsx</code><br><small style="color:var(--muted)">src/index.tsx</small><br><code>Main()</code><br><small style="color:var(--muted)">src/index.tsx</small></td>
+  <td>Module file in __tests__/CountryPicker.test.tsx.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>CountryFilter.tsx</code><br><small style="color:var(--muted)">src/CountryFilter.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>CountryPicker.tsx</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small></td>
+  <td>Module file in src/CountryFilter.tsx.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>styles</code><br><small style="color:var(--muted)">src/CountryFilter.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>styles node in src/CountryFilter.tsx.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>CountryFilterProps</code><br><small style="color:var(--muted)">src/CountryFilter.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>CountryPicker.tsx</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small><br><code>index.tsx</code><br><small style="color:var(--muted)">src/index.tsx</small></td>
+  <td>CountryFilterProps node in src/CountryFilter.tsx.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>CountryFilter()</code><br><small style="color:var(--muted)">src/CountryFilter.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>CountryPicker.tsx</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small></td>
+  <td>CountryFilter() node in src/CountryFilter.tsx.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>CountryModal()</code><br><small style="color:var(--muted)">src/CountryModal.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>CountryPicker.tsx</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small></td>
+  <td>CountryModal() node in src/CountryModal.tsx.</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><code>CountryPicker.tsx</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>CountryFilter()</code><br><small style="color:var(--muted)">src/CountryFilter.tsx</small><br><code>CountryFilter.tsx</code><br><small style="color:var(--muted)">src/CountryFilter.tsx</small><br><code>CountryFilterProps</code><br><small style="color:var(--muted)">src/CountryFilter.tsx</small><br>+1 more</td>
+  <td><code>Country</code><br><small style="color:var(--muted)">src/types.ts</small><br><code>CountryCode</code><br><small style="color:var(--muted)">src/types.ts</small><br><code>FlagButton()</code><br><small style="color:var(--muted)">src/FlagButton.tsx</small><br>+5 more</td>
+  <td>Module file in src/CountryPicker.tsx.</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><code>State</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>State node in src/CountryPicker.tsx.</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td><code>RenderFlagButtonProps</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>renderFlagButton()</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small></td>
+  <td>RenderFlagButtonProps node in src/CountryPicker.tsx.</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td><code>.renderFlagButton()</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>RenderFlagButtonProps</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>.renderFlagButton() node in src/CountryPicker.tsx.</td>
+</tr>
+<tr>
+  <td>11</td>
+  <td><code>RenderCountryFilterProps</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>renderCountryFilter()</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small></td>
+  <td>RenderCountryFilterProps node in src/CountryPicker.tsx.</td>
+</tr>
+<tr>
+  <td>12</td>
+  <td><code>.renderCountryFilter()</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>RenderCountryFilterProps</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>.renderCountryFilter() node in src/CountryPicker.tsx.</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td><code>renderFlagButton()</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>renderFlagButton()</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small></td>
+  <td>renderFlagButton() node in src/CountryPicker.tsx.</td>
+</tr>
+<tr>
+  <td>14</td>
+  <td><code>renderFilter()</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>CountryPicker()</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small><br><code>renderCountryFilter()</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small></td>
+  <td>renderFilter() node in src/CountryPicker.tsx.</td>
+</tr>
+<tr>
+  <td>15</td>
+  <td><code>CountryPickerProps</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>onClose()</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small><br><code>onOpen()</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small><br><code>onSelect()</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small><br>+2 more</td>
+  <td>CountryPickerProps node in src/CountryPicker.tsx.</td>
+</tr>
+<tr>
+  <td>16</td>
+  <td><code>.renderFlagButton()</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>CountryPickerProps</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small><br><code>renderFlagButton()</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small></td>
+  <td><code>CountryPicker()</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small></td>
+  <td>.renderFlagButton() node in src/CountryPicker.tsx.</td>
+</tr>
+<tr>
+  <td>17</td>
+  <td><code>.renderCountryFilter()</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>CountryPickerProps</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small><br><code>renderFilter()</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>.renderCountryFilter() node in src/CountryPicker.tsx.</td>
+</tr>
+<tr>
+  <td>18</td>
+  <td><code>.onSelect()</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>CountryPickerProps</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small></td>
+  <td><code>CountryPicker()</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small></td>
+  <td>.onSelect() node in src/CountryPicker.tsx.</td>
+</tr>
+<tr>
+  <td>19</td>
+  <td><code>.onOpen()</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>CountryPickerProps</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>.onOpen() node in src/CountryPicker.tsx.</td>
+</tr>
+<tr>
+  <td>20</td>
+  <td><code>.onClose()</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>CountryPickerProps</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small></td>
+  <td><code>CountryPicker()</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small></td>
+  <td>.onClose() node in src/CountryPicker.tsx.</td>
+</tr>
+<tr>
+  <td>21</td>
+  <td><code>CountryPicker()</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>onClose()</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small><br><code>onSelect()</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small><br><code>renderFilter()</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small><br>+1 more</td>
+  <td><code>index.tsx</code><br><small style="color:var(--muted)">src/index.tsx</small></td>
+  <td>CountryPicker() node in src/CountryPicker.tsx.</td>
+</tr>
+<tr>
+  <td>22</td>
+  <td><code>Theme</code><br><small style="color:var(--muted)">src/CountryTheme.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>index.tsx</code><br><small style="color:var(--muted)">src/index.tsx</small></td>
+  <td>Theme node in src/CountryTheme.ts.</td>
+</tr>
+<tr>
+  <td>23</td>
+  <td><code>FlagButton()</code><br><small style="color:var(--muted)">src/FlagButton.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>CountryPicker.tsx</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>FlagButton() node in src/FlagButton.tsx.</td>
+</tr>
+<tr>
+  <td>24</td>
+  <td><code>HeaderModal.tsx</code><br><small style="color:var(--muted)">src/HeaderModal.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>CountryPicker.tsx</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Module file in src/HeaderModal.tsx.</td>
+</tr>
+<tr>
+  <td>25</td>
+  <td><code>styles</code><br><small style="color:var(--muted)">src/HeaderModal.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>styles node in src/HeaderModal.tsx.</td>
+</tr>
+<tr>
+  <td>26</td>
+  <td><code>HeaderModalProps</code><br><small style="color:var(--muted)">src/HeaderModal.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>onClose()</code><br><small style="color:var(--muted)">src/HeaderModal.tsx</small><br><code>renderFilter()</code><br><small style="color:var(--muted)">src/HeaderModal.tsx</small></td>
+  <td>HeaderModalProps node in src/HeaderModal.tsx.</td>
+</tr>
+<tr>
+  <td>27</td>
+  <td><code>.onClose()</code><br><small style="color:var(--muted)">src/HeaderModal.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>HeaderModalProps</code><br><small style="color:var(--muted)">src/HeaderModal.tsx</small></td>
+  <td><code>HeaderModal()</code><br><small style="color:var(--muted)">src/HeaderModal.tsx</small></td>
+  <td>.onClose() node in src/HeaderModal.tsx.</td>
+</tr>
+<tr>
+  <td>28</td>
+  <td><code>.renderFilter()</code><br><small style="color:var(--muted)">src/HeaderModal.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>HeaderModalProps</code><br><small style="color:var(--muted)">src/HeaderModal.tsx</small></td>
+  <td><code>HeaderModal()</code><br><small style="color:var(--muted)">src/HeaderModal.tsx</small></td>
+  <td>.renderFilter() node in src/HeaderModal.tsx.</td>
+</tr>
+<tr>
+  <td>29</td>
+  <td><code>HeaderModal()</code><br><small style="color:var(--muted)">src/HeaderModal.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>CountryPicker.tsx</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small><br><code>onClose()</code><br><small style="color:var(--muted)">src/HeaderModal.tsx</small><br><code>renderFilter()</code><br><small style="color:var(--muted)">src/HeaderModal.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>HeaderModal() node in src/HeaderModal.tsx.</td>
+</tr>
+<tr>
+  <td>30</td>
+  <td><code>index.tsx</code><br><small style="color:var(--muted)">src/index.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>CountryFilterProps</code><br><small style="color:var(--muted)">src/CountryFilter.tsx</small><br><code>CountryPicker()</code><br><small style="color:var(--muted)">src/CountryPicker.tsx</small><br><code>CountryPicker.test.tsx</code><br><small style="color:var(--muted)">__tests__/CountryPicker.test.tsx</small><br>+2 more</td>
+  <td><code>Country</code><br><small style="color:var(--muted)">src/types.ts</small><br><code>CountryCode</code><br><small style="color:var(--muted)">src/types.ts</small><br><code>Region</code><br><small style="color:var(--muted)">src/types.ts</small><br>+1 more</td>
+  <td>Module file in src/index.tsx.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>src/CountryPicker.tsx</code></td><td>15 nodes</td></tr>
+<tr><td><code>src/index.tsx</code></td><td>7 nodes</td></tr>
+<tr><td><code>src/HeaderModal.tsx</code></td><td>6 nodes</td></tr>
+<tr><td><code>package.json</code></td><td>4 nodes</td></tr>
+<tr><td><code>src/CountryFilter.tsx</code></td><td>4 nodes</td></tr>
+<tr><td><code>src/types.ts</code></td><td>4 nodes</td></tr>
+<tr><td><code>__tests__/CountryPicker.test.tsx</code></td><td>1 nodes</td></tr>
+<tr><td><code>src/CountryModal.tsx</code></td><td>1 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: imports x19, references x19, contains x15, method x13. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 6. Country Data Context ====== -->
+<h2 id="country-data-context">6. Country Data Context</h2>
+<p>Country Data Context groups implementation around countryservicets, typests, countrycontextts, default, mostly in src/CountryService.ts, src/types.ts, src/CountryContext.ts. This section covers 37 nodes and 77 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: Country Data Context (37 nodes, 77 edges)
+    subgraph country_data_context_src_CountryService_ts_6f24181c["src/CountryService.ts"]
+        src_countryservice_loaddataasync_33c4187d("loadDataAsync<br/><small>src/CountryService.ts</small>")
+        src_countryservice_247f24b4("CountryService.ts")
+        src_countryservice_iscountrypresent_5ddc5145("isCountryPresent()<br/><small>src/CountryService.ts</small>")
+        src_countryservice_isexcluded_98b09d57("isExcluded()<br/><small>src/CountryService.ts</small>")
+        src_countryservice_isincluded_dfb46f74("isIncluded()<br/><small>src/CountryService.ts</small>")
+        src_countryservice_getcountriesasync_fa82380c("getCountriesAsync()<br/><small>src/CountryService.ts</small>")
+        src_countryservice_getcountrycallingcodeasync_0ea71fd2("getCountryCallingCodeAsync()<br/><small>src/CountryService.ts</small>")
+        src_countryservice_getcountrycurrencyasync_0c30783d("getCountryCurrencyAsync()<br/><small>src/CountryService.ts</small>")
+        src_countryservice_getcountrynameasync_a71b0af0("getCountryNameAsync()<br/><small>src/CountryService.ts</small>")
+        src_countryservice_getemojiflagasync_160d6ba0("getEmojiFlagAsync()<br/><small>src/CountryService.ts</small>")
+        src_countryservice_getimageflagasync_0d3ca2d3("getImageFlagAsync()<br/><small>src/CountryService.ts</small>")
+        src_countryservice_getcountryinfoasync_d0ab4dec("getCountryInfoAsync()<br/><small>src/CountryService.ts</small>")
+        src_countryservice_isregion_71946a30("isRegion()<br/><small>src/CountryService.ts</small>")
+        src_countryservice_issubregion_b324991b("isSubregion()<br/><small>src/CountryService.ts</small>")
+        src_countryservice_uniq_85e9b355("uniq()<br/><small>src/CountryService.ts</small>")
+        src_countryservice_getletters_acb5a20f("getLetters()<br/><small>src/CountryService.ts</small>")
+    end
+    src_countrycontext_2d0ac6c7("CountryContext.ts")
+    src_types_1f6437ac("types.ts")
+    src_countryservice_loaddataasync_33c4187d -->|calls| src_countryservice_getcountriesasync_fa82380c
+    src_countryservice_loaddataasync_33c4187d -->|calls| src_countryservice_getcountrycallingcodeasync_0ea71fd2
+    src_countryservice_loaddataasync_33c4187d -->|calls| src_countryservice_getcountrycurrencyasync_0c30783d
+    src_countryservice_loaddataasync_33c4187d -->|calls| src_countryservice_getcountrynameasync_a71b0af0
+    src_countryservice_loaddataasync_33c4187d -->|calls| src_countryservice_getemojiflagasync_160d6ba0
+    src_countryservice_loaddataasync_33c4187d -->|calls| src_countryservice_getimageflagasync_0d3ca2d3
+    src_countryservice_getcountrynameasync_a71b0af0 -->|calls| src_countryservice_getcountryinfoasync_d0ab4dec
+    src_countryservice_getcountrycallingcodeasync_0ea71fd2 -->|calls| src_countryservice_getcountryinfoasync_d0ab4dec
+    src_countryservice_getcountrycurrencyasync_0c30783d -->|calls| src_countryservice_getcountryinfoasync_d0ab4dec
+    src_countryservice_iscountrypresent_5ddc5145 -->|calls| src_countryservice_getcountriesasync_fa82380c
+    src_countryservice_isregion_71946a30 -->|calls| src_countryservice_getcountriesasync_fa82380c
+    src_countryservice_issubregion_b324991b -->|calls| src_countryservice_getcountriesasync_fa82380c
+    src_countryservice_isincluded_dfb46f74 -->|calls| src_countryservice_getcountriesasync_fa82380c
+    src_countryservice_isexcluded_98b09d57 -->|calls| src_countryservice_getcountriesasync_fa82380c
+    src_countryservice_uniq_85e9b355 -->|calls| src_countryservice_getletters_acb5a20f
+    src_countrycontext_2d0ac6c7 -->|imports| src_countryservice_247f24b4
+    src_countrycontext_2d0ac6c7 -->|imports| src_types_1f6437ac
+    src_countryservice_247f24b4 -->|imports| src_types_1f6437ac
+    %% Omitted for readability: 19 nodes, 0 edges
+    class src_countryservice_loaddataasync_33c4187d async;
+    class src_countryservice_247f24b4 klass;
+    class src_countryservice_iscountrypresent_5ddc5145 function;
+    class src_countryservice_isexcluded_98b09d57 function;
+    class src_countryservice_isincluded_dfb46f74 function;
+    class src_countryservice_getcountriesasync_fa82380c async;
+    class src_countryservice_getcountrycallingcodeasync_0ea71fd2 async;
+    class src_countryservice_getcountrycurrencyasync_0c30783d async;
+    class src_countryservice_getcountrynameasync_a71b0af0 async;
+    class src_countryservice_getemojiflagasync_160d6ba0 async;
+    class src_countryservice_getimageflagasync_0d3ca2d3 async;
+    class src_countryservice_getcountryinfoasync_d0ab4dec async;
+    class src_countryservice_isregion_71946a30 function;
+    class src_countryservice_issubregion_b324991b function;
+    class src_countryservice_uniq_85e9b355 function;
+    class src_countryservice_getletters_acb5a20f function;
+    class src_countrycontext_2d0ac6c7 klass;
+    class src_types_1f6437ac module;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>CountryContext.ts</code><br><small style="color:var(--muted)">src/CountryContext.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>CountryService.ts</code><br><small style="color:var(--muted)">src/CountryService.ts</small><br><code>TranslationLanguageCode</code><br><small style="color:var(--muted)">src/types.ts</small><br><code>types.ts</code><br><small style="color:var(--muted)">src/types.ts</small></td>
+  <td>Module file in src/CountryContext.ts.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>CountryContextParam</code><br><small style="color:var(--muted)">src/CountryContext.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>CountryContextParam node in src/CountryContext.ts.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>DEFAULT_COUNTRY_CONTEXT</code><br><small style="color:var(--muted)">src/CountryContext.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>DEFAULT_COUNTRY_CONTEXT node in src/CountryContext.ts.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>CountryContext</code><br><small style="color:var(--muted)">src/CountryContext.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>CountryContext node in src/CountryContext.ts.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>CountryService.ts</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td><code>CountryContext.ts</code><br><small style="color:var(--muted)">src/CountryContext.ts</small></td>
+  <td><code>CountryCodeList</code><br><small style="color:var(--muted)">src/types.ts</small><br><code>FlagType</code><br><small style="color:var(--muted)">src/types.ts</small><br><code>TranslationLanguageCode</code><br><small style="color:var(--muted)">src/types.ts</small><br>+2 more</td>
+  <td>Module file in src/CountryService.ts.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>CountryMap</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>CountryMap node in src/CountryService.ts.</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><code>DataCountry</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>DataCountry node in src/CountryService.ts.</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><code>localData</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>localData node in src/CountryService.ts.</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td><code>loadDataAsync</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td><span class="tag tag-async">Async</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>getCountriesAsync()</code><br><small style="color:var(--muted)">src/CountryService.ts</small><br><code>getCountryCallingCodeAsync()</code><br><small style="color:var(--muted)">src/CountryService.ts</small><br><code>getCountryCurrencyAsync()</code><br><small style="color:var(--muted)">src/CountryService.ts</small><br>+3 more</td>
+  <td>loadDataAsync node in src/CountryService.ts.</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td><code>getEmojiFlagAsync()</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td><span class="tag tag-async">Async</span></td>
+  <td><code>loadDataAsync</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td>No direct outbound edge</td>
+  <td>getEmojiFlagAsync() node in src/CountryService.ts.</td>
+</tr>
+<tr>
+  <td>11</td>
+  <td><code>getImageFlagAsync()</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td><span class="tag tag-async">Async</span></td>
+  <td><code>loadDataAsync</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td>No direct outbound edge</td>
+  <td>getImageFlagAsync() node in src/CountryService.ts.</td>
+</tr>
+<tr>
+  <td>12</td>
+  <td><code>getCountryNameAsync()</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td><span class="tag tag-async">Async</span></td>
+  <td><code>loadDataAsync</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td><code>getCountryInfoAsync()</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td>getCountryNameAsync() node in src/CountryService.ts.</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td><code>getCountryCallingCodeAsync()</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td><span class="tag tag-async">Async</span></td>
+  <td><code>loadDataAsync</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td><code>getCountryInfoAsync()</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td>getCountryCallingCodeAsync() node in src/CountryService.ts.</td>
+</tr>
+<tr>
+  <td>14</td>
+  <td><code>getCountryCurrencyAsync()</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td><span class="tag tag-async">Async</span></td>
+  <td><code>loadDataAsync</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td><code>getCountryInfoAsync()</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td>getCountryCurrencyAsync() node in src/CountryService.ts.</td>
+</tr>
+<tr>
+  <td>15</td>
+  <td><code>isCountryPresent()</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>getCountriesAsync()</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td>isCountryPresent() node in src/CountryService.ts.</td>
+</tr>
+<tr>
+  <td>16</td>
+  <td><code>isRegion()</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>getCountriesAsync()</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td>isRegion() node in src/CountryService.ts.</td>
+</tr>
+<tr>
+  <td>17</td>
+  <td><code>isSubregion()</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>getCountriesAsync()</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td>isSubregion() node in src/CountryService.ts.</td>
+</tr>
+<tr>
+  <td>18</td>
+  <td><code>isIncluded()</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>getCountriesAsync()</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td>isIncluded() node in src/CountryService.ts.</td>
+</tr>
+<tr>
+  <td>19</td>
+  <td><code>isExcluded()</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>getCountriesAsync()</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td>isExcluded() node in src/CountryService.ts.</td>
+</tr>
+<tr>
+  <td>20</td>
+  <td><code>getCountriesAsync()</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td><span class="tag tag-async">Async</span></td>
+  <td><code>isCountryPresent()</code><br><small style="color:var(--muted)">src/CountryService.ts</small><br><code>isExcluded()</code><br><small style="color:var(--muted)">src/CountryService.ts</small><br><code>isIncluded()</code><br><small style="color:var(--muted)">src/CountryService.ts</small><br>+3 more</td>
+  <td>No direct outbound edge</td>
+  <td>getCountriesAsync() node in src/CountryService.ts.</td>
+</tr>
+<tr>
+  <td>21</td>
+  <td><code>DEFAULT_FUSE_OPTION</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>DEFAULT_FUSE_OPTION node in src/CountryService.ts.</td>
+</tr>
+<tr>
+  <td>22</td>
+  <td><code>search()</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>search() node in src/CountryService.ts.</td>
+</tr>
+<tr>
+  <td>23</td>
+  <td><code>uniq()</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>getLetters()</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td>uniq() node in src/CountryService.ts.</td>
+</tr>
+<tr>
+  <td>24</td>
+  <td><code>getLetters()</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>uniq()</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td>No direct outbound edge</td>
+  <td>getLetters() node in src/CountryService.ts.</td>
+</tr>
+<tr>
+  <td>25</td>
+  <td><code>CountryInfo</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>CountryInfo node in src/CountryService.ts.</td>
+</tr>
+<tr>
+  <td>26</td>
+  <td><code>getCountryInfoAsync()</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td><span class="tag tag-async">Async</span></td>
+  <td><code>getCountryCallingCodeAsync()</code><br><small style="color:var(--muted)">src/CountryService.ts</small><br><code>getCountryCurrencyAsync()</code><br><small style="color:var(--muted)">src/CountryService.ts</small><br><code>getCountryNameAsync()</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td>No direct outbound edge</td>
+  <td>getCountryInfoAsync() node in src/CountryService.ts.</td>
+</tr>
+<tr>
+  <td>27</td>
+  <td><code>types.ts</code><br><small style="color:var(--muted)">src/types.ts</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td><code>CountryContext.ts</code><br><small style="color:var(--muted)">src/CountryContext.ts</small><br><code>CountryService.ts</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td>No direct outbound edge</td>
+  <td>Module file in src/types.ts.</td>
+</tr>
+<tr>
+  <td>28</td>
+  <td><code>CountryCodeList</code><br><small style="color:var(--muted)">src/types.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td><code>CountryService.ts</code><br><small style="color:var(--muted)">src/CountryService.ts</small></td>
+  <td>No direct outbound edge</td>
+  <td>CountryCodeList node in src/types.ts.</td>
+</tr>
+<tr>
+  <td>29</td>
+  <td><code>CallingCode</code><br><small style="color:var(--muted)">src/types.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>CallingCode node in src/types.ts.</td>
+</tr>
+<tr>
+  <td>30</td>
+  <td><code>CurrencyCode</code><br><small style="color:var(--muted)">src/types.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>CurrencyCode node in src/types.ts.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>src/CountryService.ts</code></td><td>22 nodes</td></tr>
+<tr><td><code>src/types.ts</code></td><td>11 nodes</td></tr>
+<tr><td><code>src/CountryContext.ts</code></td><td>4 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x34, calls x15, references x11, imports x5. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 7. App Modal Components ====== -->
+<h2 id="app-modal-components">7. App Modal Components</h2>
+<p>App Modal Components groups implementation around apptsx, closebuttontsx, animatedmodaltsx, countrymodalprovidertsx, mostly in App.tsx, src/CloseButton.tsx, src/AnimatedModal.tsx. This section covers 35 nodes and 46 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: App Modal Components (35 nodes, 46 edges)
+    subgraph app_modal_components_App_tsx_f3907e90["App.tsx"]
+        app_tsx_app_864d62e5("App.tsx")
+        app_optionprops_627d6b5e("OptionProps<br/><small>App.tsx</small>")
+        app_optionprops_onvaluechange_ad8401eb("onValueChange()<br/><small>App.tsx</small>")
+    end
+    subgraph app_modal_components_src_CloseButton_tsx_27f1bcc0["src/CloseButton.tsx"]
+        src_closebutton_closebuttonprops_78ea7e14("CloseButtonProps<br/><small>src/CloseButton.tsx</small>")
+        src_closebutton_closebuttonprops_onpress_d706ddf6("onPress()<br/><small>src/CloseButton.tsx</small>")
+        src_closebutton_0cff2dcc("CloseButton.tsx")
+    end
+    subgraph app_modal_components_src_AnimatedModal_tsx_0b044f69["src/AnimatedModal.tsx"]
+        src_animatedmodal_animatedmodal_366a5ef4("AnimatedModal()<br/><small>src/AnimatedModal.tsx</small>")
+        src_animatedmodal_beb6523e("AnimatedModal.tsx")
+    end
+    subgraph app_modal_components_src_CountryModalProvider_ts_5f964ca9["src/CountryModalProvider.tsx"]
+        src_countrymodalprovider_countrymodalcontextpara_7596ec68("CountryModalContextParam<br/><small>src/CountryModalProvider.tsx</small>")
+        src_countrymodalprovider_countrymodalcontextpara_b7fa4267("teleport()<br/><small>src/CountryModalProvider.tsx</small>")
+    end
+    subgraph app_modal_components_src_CountryTheme_ts_0dce0df8["src/CountryTheme.ts"]
+        src_countrytheme_4fa4a9c4("CountryTheme.ts")
+        src_countrytheme_dark_theme_f5ca68d0("DARK_THEME<br/><small>src/CountryTheme.ts</small>")
+    end
+    subgraph app_modal_components_src_Row_tsx_868f031d["src/Row.tsx"]
+        src_row_5cb6f9eb("Row.tsx")
+        src_row_row_fa41b4d9("Row()<br/><small>src/Row.tsx</small>")
+    end
+    ref_react_native_59a37ab6("react-native<br/><small>package.json</small>")
+    src_countrymodal_1edf25cd("CountryModal.tsx")
+    src_modal_6d80b553("Modal.tsx")
+    src_modal_web_afbf5e9a("Modal.web.tsx")
+    app_optionprops_627d6b5e -->|method| app_optionprops_onvaluechange_ad8401eb
+    src_closebutton_closebuttonprops_78ea7e14 -->|method| src_closebutton_closebuttonprops_onpress_d706ddf6
+    src_countrymodalprovider_countrymodalcontextpara_7596ec68 -->|method| src_countrymodalprovider_countrymodalcontextpara_b7fa4267
+    app_tsx_app_864d62e5 -->|imports| ref_react_native_59a37ab6
+    app_tsx_app_864d62e5 -->|imports| src_countrytheme_4fa4a9c4
+    app_tsx_app_864d62e5 -->|imports| src_countrytheme_dark_theme_f5ca68d0
+    app_tsx_app_864d62e5 -->|imports| src_row_5cb6f9eb
+    app_tsx_app_864d62e5 -->|imports| src_row_row_fa41b4d9
+    ref_react_native_59a37ab6 -->|imports| src_animatedmodal_beb6523e
+    ref_react_native_59a37ab6 -->|imports| src_closebutton_0cff2dcc
+    ref_react_native_59a37ab6 -->|imports| src_countrymodal_1edf25cd
+    ref_react_native_59a37ab6 -->|imports| src_countrytheme_4fa4a9c4
+    ref_react_native_59a37ab6 -->|imports| src_modal_6d80b553
+    ref_react_native_59a37ab6 -->|imports| src_modal_web_afbf5e9a
+    ref_react_native_59a37ab6 -->|imports| src_row_5cb6f9eb
+    src_animatedmodal_beb6523e -->|imports| src_countrymodal_1edf25cd
+    src_animatedmodal_animatedmodal_366a5ef4 -->|imports| src_countrymodal_1edf25cd
+    src_closebutton_0cff2dcc -->|imports| src_countrytheme_4fa4a9c4
+    src_countrymodal_1edf25cd -->|imports| src_countrytheme_4fa4a9c4
+    src_countrymodal_1edf25cd -->|imports| src_modal_6d80b553
+    %% Omitted for readability: 17 nodes, 0 edges
+    class app_tsx_app_864d62e5 ui;
+    class app_optionprops_627d6b5e ui;
+    class app_optionprops_onvaluechange_ad8401eb ui;
+    class src_closebutton_closebuttonprops_78ea7e14 ui;
+    class src_closebutton_closebuttonprops_onpress_d706ddf6 ui;
+    class src_closebutton_0cff2dcc ui;
+    class src_animatedmodal_animatedmodal_366a5ef4 ui;
+    class src_animatedmodal_beb6523e ui;
+    class src_countrymodalprovider_countrymodalcontextpara_7596ec68 ui;
+    class src_countrymodalprovider_countrymodalcontextpara_b7fa4267 ui;
+    class src_countrytheme_4fa4a9c4 klass;
+    class src_countrytheme_dark_theme_f5ca68d0 klass;
+    class src_row_5cb6f9eb ui;
+    class src_row_row_fa41b4d9 ui;
+    class ref_react_native_59a37ab6 function;
+    class src_countrymodal_1edf25cd ui;
+    class src_modal_6d80b553 ui;
+    class src_modal_web_afbf5e9a ui;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>App.tsx</code><br><small style="color:var(--muted)">App.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>CountryTheme.ts</code><br><small style="color:var(--muted)">src/CountryTheme.ts</small><br><code>DARK_THEME</code><br><small style="color:var(--muted)">src/CountryTheme.ts</small><br><code>react-native</code><br><small style="color:var(--muted)">package.json</small><br>+2 more</td>
+  <td>Module file in App.tsx.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>styles</code><br><small style="color:var(--muted)">App.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>styles node in App.tsx.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>OptionProps</code><br><small style="color:var(--muted)">App.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>onValueChange()</code><br><small style="color:var(--muted)">App.tsx</small></td>
+  <td>OptionProps node in App.tsx.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>.onValueChange()</code><br><small style="color:var(--muted)">App.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>OptionProps</code><br><small style="color:var(--muted)">App.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>.onValueChange() node in App.tsx.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>Option()</code><br><small style="color:var(--muted)">App.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Option() node in App.tsx.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>App()</code><br><small style="color:var(--muted)">App.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>App() node in App.tsx.</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><code>react-native</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>App.tsx</code><br><small style="color:var(--muted)">App.tsx</small></td>
+  <td><code>AnimatedModal.tsx</code><br><small style="color:var(--muted)">src/AnimatedModal.tsx</small><br><code>CloseButton.tsx</code><br><small style="color:var(--muted)">src/CloseButton.tsx</small><br><code>CountryModal.tsx</code><br><small style="color:var(--muted)">src/CountryModal.tsx</small><br>+5 more</td>
+  <td>react-native node in package.json.</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><code>AnimatedModal.tsx</code><br><small style="color:var(--muted)">src/AnimatedModal.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>react-native</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><code>CountryModal.tsx</code><br><small style="color:var(--muted)">src/CountryModal.tsx</small></td>
+  <td>Module file in src/AnimatedModal.tsx.</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td><code>{ height }</code><br><small style="color:var(--muted)">src/AnimatedModal.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>{ height } node in src/AnimatedModal.tsx.</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td><code>Props</code><br><small style="color:var(--muted)">src/AnimatedModal.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Props node in src/AnimatedModal.tsx.</td>
+</tr>
+<tr>
+  <td>11</td>
+  <td><code>AnimatedModal()</code><br><small style="color:var(--muted)">src/AnimatedModal.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>CountryModal.tsx</code><br><small style="color:var(--muted)">src/CountryModal.tsx</small></td>
+  <td>AnimatedModal() node in src/AnimatedModal.tsx.</td>
+</tr>
+<tr>
+  <td>12</td>
+  <td><code>CloseButton.tsx</code><br><small style="color:var(--muted)">src/CloseButton.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>react-native</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><code>CountryTheme.ts</code><br><small style="color:var(--muted)">src/CountryTheme.ts</small></td>
+  <td>Module file in src/CloseButton.tsx.</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td><code>styles</code><br><small style="color:var(--muted)">src/CloseButton.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>styles node in src/CloseButton.tsx.</td>
+</tr>
+<tr>
+  <td>14</td>
+  <td><code>CloseButtonProps</code><br><small style="color:var(--muted)">src/CloseButton.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>onPress()</code><br><small style="color:var(--muted)">src/CloseButton.tsx</small></td>
+  <td>CloseButtonProps node in src/CloseButton.tsx.</td>
+</tr>
+<tr>
+  <td>15</td>
+  <td><code>.onPress()</code><br><small style="color:var(--muted)">src/CloseButton.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>CloseButtonProps</code><br><small style="color:var(--muted)">src/CloseButton.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>.onPress() node in src/CloseButton.tsx.</td>
+</tr>
+<tr>
+  <td>16</td>
+  <td><code>CloseButtonAndroid()</code><br><small style="color:var(--muted)">src/CloseButton.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>CloseButtonAndroid() node in src/CloseButton.tsx.</td>
+</tr>
+<tr>
+  <td>17</td>
+  <td><code>CloseButtonIOS()</code><br><small style="color:var(--muted)">src/CloseButton.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>CloseButtonIOS() node in src/CloseButton.tsx.</td>
+</tr>
+<tr>
+  <td>18</td>
+  <td><code>CountryModal.tsx</code><br><small style="color:var(--muted)">src/CountryModal.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>AnimatedModal()</code><br><small style="color:var(--muted)">src/AnimatedModal.tsx</small><br><code>AnimatedModal.tsx</code><br><small style="color:var(--muted)">src/AnimatedModal.tsx</small><br><code>react-native</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td><code>CountryModalContext</code><br><small style="color:var(--muted)">src/CountryModalProvider.tsx</small><br><code>CountryModalProvider.tsx</code><br><small style="color:var(--muted)">src/CountryModalProvider.tsx</small><br><code>CountryTheme.ts</code><br><small style="color:var(--muted)">src/CountryTheme.ts</small><br>+1 more</td>
+  <td>Module file in src/CountryModal.tsx.</td>
+</tr>
+<tr>
+  <td>19</td>
+  <td><code>styles</code><br><small style="color:var(--muted)">src/CountryModal.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>styles node in src/CountryModal.tsx.</td>
+</tr>
+<tr>
+  <td>20</td>
+  <td><code>CountryModalProvider.tsx</code><br><small style="color:var(--muted)">src/CountryModalProvider.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>CountryModal.tsx</code><br><small style="color:var(--muted)">src/CountryModal.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>Module file in src/CountryModalProvider.tsx.</td>
+</tr>
+<tr>
+  <td>21</td>
+  <td><code>CountryModalContextParam</code><br><small style="color:var(--muted)">src/CountryModalProvider.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>teleport()</code><br><small style="color:var(--muted)">src/CountryModalProvider.tsx</small></td>
+  <td>CountryModalContextParam node in src/CountryModalProvider.tsx.</td>
+</tr>
+<tr>
+  <td>22</td>
+  <td><code>.teleport()</code><br><small style="color:var(--muted)">src/CountryModalProvider.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>CountryModalContextParam</code><br><small style="color:var(--muted)">src/CountryModalProvider.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>.teleport() node in src/CountryModalProvider.tsx.</td>
+</tr>
+<tr>
+  <td>23</td>
+  <td><code>CountryModalContext</code><br><small style="color:var(--muted)">src/CountryModalProvider.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>CountryModal.tsx</code><br><small style="color:var(--muted)">src/CountryModal.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>CountryModalContext node in src/CountryModalProvider.tsx.</td>
+</tr>
+<tr>
+  <td>24</td>
+  <td><code>CountryTheme.ts</code><br><small style="color:var(--muted)">src/CountryTheme.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td><code>App.tsx</code><br><small style="color:var(--muted)">App.tsx</small><br><code>CloseButton.tsx</code><br><small style="color:var(--muted)">src/CloseButton.tsx</small><br><code>CountryModal.tsx</code><br><small style="color:var(--muted)">src/CountryModal.tsx</small><br>+1 more</td>
+  <td><code>getHeightPercent()</code><br><small style="color:var(--muted)">src/ratio.ts</small><br><code>ratio.ts</code><br><small style="color:var(--muted)">src/ratio.ts</small></td>
+  <td>Module file in src/CountryTheme.ts.</td>
+</tr>
+<tr>
+  <td>25</td>
+  <td><code>DEFAULT_THEME</code><br><small style="color:var(--muted)">src/CountryTheme.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>DEFAULT_THEME node in src/CountryTheme.ts.</td>
+</tr>
+<tr>
+  <td>26</td>
+  <td><code>DARK_THEME</code><br><small style="color:var(--muted)">src/CountryTheme.ts</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td><code>App.tsx</code><br><small style="color:var(--muted)">App.tsx</small></td>
+  <td>No direct outbound edge</td>
+  <td>DARK_THEME node in src/CountryTheme.ts.</td>
+</tr>
+<tr>
+  <td>27</td>
+  <td><code>{ ThemeProvider, useTheme }</code><br><small style="color:var(--muted)">src/CountryTheme.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>{ ThemeProvider, useTheme } node in src/CountryTheme.ts.</td>
+</tr>
+<tr>
+  <td>28</td>
+  <td><code>Modal.tsx</code><br><small style="color:var(--muted)">src/Modal.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>CountryModal.tsx</code><br><small style="color:var(--muted)">src/CountryModal.tsx</small><br><code>react-native</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>No direct outbound edge</td>
+  <td>Module file in src/Modal.tsx.</td>
+</tr>
+<tr>
+  <td>29</td>
+  <td><code>Modal.web.tsx</code><br><small style="color:var(--muted)">src/Modal.web.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>react-native</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>No direct outbound edge</td>
+  <td>Module file in src/Modal.web.tsx.</td>
+</tr>
+<tr>
+  <td>30</td>
+  <td><code>Row.tsx</code><br><small style="color:var(--muted)">src/Row.tsx</small></td>
+  <td><span class="tag tag-hook">UI</span></td>
+  <td><code>App.tsx</code><br><small style="color:var(--muted)">App.tsx</small><br><code>react-native</code><br><small style="color:var(--muted)">package.json</small></td>
+  <td>No direct outbound edge</td>
+  <td>Module file in src/Row.tsx.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>App.tsx</code></td><td>6 nodes</td></tr>
+<tr><td><code>src/CloseButton.tsx</code></td><td>6 nodes</td></tr>
+<tr><td><code>src/AnimatedModal.tsx</code></td><td>4 nodes</td></tr>
+<tr><td><code>src/CountryModalProvider.tsx</code></td><td>4 nodes</td></tr>
+<tr><td><code>src/CountryTheme.ts</code></td><td>4 nodes</td></tr>
+<tr><td><code>src/Row.tsx</code></td><td>3 nodes</td></tr>
+<tr><td><code>src/ratio.ts</code></td><td>3 nodes</td></tr>
+<tr><td><code>src/CountryModal.tsx</code></td><td>2 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x19, imports x17, imports x5, method x3. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 8. Country Data Transformation ====== -->
+<h2 id="country-data-transformation">8. Country Data Transformation</h2>
+<p>Country Data Transformation groups implementation around scripts, transform, world, countriesjs, mostly in scripts/transform-world-countries.js, scripts/countryFlags.js. This section covers 10 nodes and 9 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: Country Data Transformation (10 nodes, 9 edges)
+    subgraph country_data_transformation_scripts_transform_wo_75e30dc2["scripts/transform-world-countries.js"]
+        scripts_transform_world_countries_5381c311("transform-world-countries.js")
+        scripts_transform_world_countries_countries_2932c97e("countries<br/><small>scripts/transform-world-countries.js</small>")
+        scripts_transform_world_countries_flags_23d1f428("flags<br/><small>scripts/transform-world-countries.js</small>")
+        scripts_transform_world_countries_getcountryname_099e171a("getCountryNameAsyncs()<br/><small>scripts/transform-world-countries.js</small>")
+        scripts_transform_world_countries_iscca2_e6c2ea48("isCca2<br/><small>scripts/transform-world-countries.js</small>")
+        scripts_transform_world_countries_isemoji_ec83c00e("isEmoji<br/><small>scripts/transform-world-countries.js</small>")
+        scripts_transform_world_countries_isregion_27dcd7df("isRegion<br/><small>scripts/transform-world-countries.js</small>")
+        scripts_transform_world_countries_issubregion_e53be43e("isSubRegion<br/><small>scripts/transform-world-countries.js</small>")
+        scripts_transform_world_countries_newcountries_865f998e("newcountries<br/><small>scripts/transform-world-countries.js</small>")
+    end
+    scripts_countryflags_3c90e3ea("countryFlags.js")
+    scripts_countryflags_3c90e3ea -->|imports| scripts_transform_world_countries_5381c311
+    class scripts_transform_world_countries_5381c311 module;
+    class scripts_transform_world_countries_countries_2932c97e function;
+    class scripts_transform_world_countries_flags_23d1f428 function;
+    class scripts_transform_world_countries_getcountryname_099e171a async;
+    class scripts_transform_world_countries_iscca2_e6c2ea48 function;
+    class scripts_transform_world_countries_isemoji_ec83c00e function;
+    class scripts_transform_world_countries_isregion_27dcd7df function;
+    class scripts_transform_world_countries_issubregion_e53be43e function;
+    class scripts_transform_world_countries_newcountries_865f998e function;
+    class scripts_countryflags_3c90e3ea module;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>countryFlags.js</code><br><small style="color:var(--muted)">scripts/countryFlags.js</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>transform-world-countries.js</code><br><small style="color:var(--muted)">scripts/transform-world-countries.js</small></td>
+  <td>countryFlags.js node in scripts/countryFlags.js.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>transform-world-countries.js</code><br><small style="color:var(--muted)">scripts/transform-world-countries.js</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td><code>countryFlags.js</code><br><small style="color:var(--muted)">scripts/countryFlags.js</small></td>
+  <td>No direct outbound edge</td>
+  <td>transform-world-countries.js node in scripts/transform-world-countries.js.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>countries</code><br><small style="color:var(--muted)">scripts/transform-world-countries.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>countries node in scripts/transform-world-countries.js.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>flags</code><br><small style="color:var(--muted)">scripts/transform-world-countries.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>flags node in scripts/transform-world-countries.js.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>isEmoji</code><br><small style="color:var(--muted)">scripts/transform-world-countries.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>isEmoji node in scripts/transform-world-countries.js.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>isCca2</code><br><small style="color:var(--muted)">scripts/transform-world-countries.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>isCca2 node in scripts/transform-world-countries.js.</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><code>isRegion</code><br><small style="color:var(--muted)">scripts/transform-world-countries.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>isRegion node in scripts/transform-world-countries.js.</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><code>isSubRegion</code><br><small style="color:var(--muted)">scripts/transform-world-countries.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>isSubRegion node in scripts/transform-world-countries.js.</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td><code>getCountryNameAsyncs()</code><br><small style="color:var(--muted)">scripts/transform-world-countries.js</small></td>
+  <td><span class="tag tag-async">Async</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>getCountryNameAsyncs() node in scripts/transform-world-countries.js.</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td><code>newcountries</code><br><small style="color:var(--muted)">scripts/transform-world-countries.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>newcountries node in scripts/transform-world-countries.js.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>scripts/transform-world-countries.js</code></td><td>9 nodes</td></tr>
+<tr><td><code>scripts/countryFlags.js</code></td><td>1 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x8, imports x1. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 9. File Minification Utilities ====== -->
+<h2 id="file-minification-utilities">9. File Minification Utilities</h2>
+<p>File Minification Utilities groups implementation around minifyjs, scripts, stringify, minify, mostly in scripts/minify.js. This section covers 5 nodes and 5 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: File Minification Utilities (5 nodes, 5 edges)
+    scripts_minify_stringify_3e2dc22d("stringify()<br/><small>scripts/minify.js</small>")
+    scripts_minify_minify_d55029b7("minify()<br/><small>scripts/minify.js</small>")
+    scripts_minify_fs_bdec3d6d("fs<br/><small>scripts/minify.js</small>")
+    scripts_minify_e0dae9ef("minify.js")
+    scripts_minify_save_ad87aef9("save()<br/><small>scripts/minify.js</small>")
+    scripts_minify_stringify_3e2dc22d -->|calls| scripts_minify_minify_d55029b7
+    class scripts_minify_stringify_3e2dc22d function;
+    class scripts_minify_minify_d55029b7 function;
+    class scripts_minify_fs_bdec3d6d function;
+    class scripts_minify_e0dae9ef module;
+    class scripts_minify_save_ad87aef9 function;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>minify.js</code><br><small style="color:var(--muted)">scripts/minify.js</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>minify.js node in scripts/minify.js.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>fs</code><br><small style="color:var(--muted)">scripts/minify.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>fs node in scripts/minify.js.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>stringify()</code><br><small style="color:var(--muted)">scripts/minify.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td><code>minify()</code><br><small style="color:var(--muted)">scripts/minify.js</small></td>
+  <td>stringify() node in scripts/minify.js.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>minify()</code><br><small style="color:var(--muted)">scripts/minify.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td><code>stringify()</code><br><small style="color:var(--muted)">scripts/minify.js</small></td>
+  <td>No direct outbound edge</td>
+  <td>minify() node in scripts/minify.js.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>save()</code><br><small style="color:var(--muted)">scripts/minify.js</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>save() node in scripts/minify.js.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>scripts/minify.js</code></td><td>5 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x4, calls x1. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 10. Web Modal Typings ====== -->
+<h2 id="web-modal-typings">10. Web Modal Typings</h2>
+<p>Web Modal Typings groups implementation around typingsdts, modal, react, native, mostly in typings.d.ts. This section covers 2 nodes and 1 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: Web Modal Typings (2 nodes, 1 edges)
+    typings_d_c4c42e52("typings.d.ts")
+    typings_d_modal_react_native_web_466fe57d("modal-react-native-web<br/><small>typings.d.ts</small>")
+    typings_d_c4c42e52 -->|contains| typings_d_modal_react_native_web_466fe57d
+    class typings_d_c4c42e52 module;
+    class typings_d_modal_react_native_web_466fe57d function;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>typings.d.ts</code><br><small style="color:var(--muted)">typings.d.ts</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Module file in typings.d.ts.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>modal-react-native-web</code><br><small style="color:var(--muted)">typings.d.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>modal-react-native-web node in typings.d.ts.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>typings.d.ts</code></td><td>2 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: contains x1. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 11. Babel Configuration ====== -->
+<h2 id="babel-configuration">11. Babel Configuration</h2>
+<p>Babel Configuration groups implementation around babelconfigjs, mostly in babel.config.js. This section covers 1 nodes and 0 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: Babel Configuration (1 nodes, 0 edges)
+    babel_config_aedd1198("babel.config.js")
+    class babel_config_aedd1198 module;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>babel.config.js</code><br><small style="color:var(--muted)">babel.config.js</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Reads, resolves, or persists project configuration.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>babel.config.js</code></td><td>1 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: No high-confidence call edges detected. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 12. CircleCI Workflow ====== -->
+<h2 id="circleci-workflow">12. CircleCI Workflow</h2>
+<p>CircleCI Workflow groups implementation around circleci, configyml, mostly in .circleci/config.yml. This section covers 1 nodes and 0 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: CircleCI Workflow (1 nodes, 0 edges)
+    circleci_config_7afecc6f(".circleci/config.yml")
+    class circleci_config_7afecc6f function;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>.circleci/config.yml</code><br><small style="color:var(--muted)">.circleci/config.yml</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Reads, resolves, or persists project configuration.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>.circleci/config.yml</code></td><td>1 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: No high-confidence call edges detected. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<!-- ====== 13. Other ====== -->
+<h2 id="other">13. Other</h2>
+<p>Other groups implementation around github, code, conductmd, eslintrcjs, mostly in CODE_OF_CONDUCT.md, .eslintrc.js, .github/FUNDING.yml. This section covers 9 nodes and 0 internal edges; the diagram shows only representative relationships to stay readable.</p>
+
+<div class="mermaid">
+%%{init: {"theme": "dark", "themeVariables": {"fontSize": "15.0px", "fontFamily": "Segoe UI, system-ui, sans-serif", "primaryColor": "#1e293b", "primaryTextColor": "#e2e8f0", "primaryBorderColor": "#38bdf8", "secondaryColor": "#0f172a", "tertiaryColor": "#334155", "lineColor": "#64748b", "textColor": "#e2e8f0"}, "flowchart": {"htmlLabels": true, "curve": "basis", "nodeSpacing": 48, "rankSpacing": 64, "padding": 14, "diagramPadding": 10, "useMaxWidth": true}}}%%
+flowchart LR
+    %% Section: Other (9 nodes, 0 edges)
+    eslintrc_4562c36a(".eslintrc.js")
+    github_funding_3e304130(".github/FUNDING.yml")
+    github_stale_3162374e(".github/stale.yml")
+    code_of_conduct_45c08be6("CODE_OF_CONDUCT.md")
+    issue_template_ec3579a2("ISSUE_TEMPLATE.md")
+    src_assets_images_icon_e6ffd07e("App Icon<br/><small>assets/images/icon.png</small>")
+    src_assets_images_splash_2ff07f59("Splash Screen<br/><small>assets/images/splash.png</small>")
+    metro_config_b4f861cb("metro.config.js")
+    src_countrycontext_provider_countryprovider_cons_b07888be("Provider: CountryProvider, Consumer:...<br/><small>src/CountryContext.ts</small>")
+    class eslintrc_4562c36a module;
+    class github_funding_3e304130 function;
+    class github_stale_3162374e function;
+    class code_of_conduct_45c08be6 concept;
+    class issue_template_ec3579a2 concept;
+    class src_assets_images_icon_e6ffd07e klass;
+    class src_assets_images_splash_2ff07f59 klass;
+    class metro_config_b4f861cb module;
+    class src_countrycontext_provider_countryprovider_cons_b07888be function;
+    classDef entry fill:#422006,stroke:#fbbf24,color:#fde68a,stroke-width:1px;
+    classDef api fill:#450a0a,stroke:#f87171,color:#fee2e2,stroke-width:1px;
+    classDef async fill:#2e1065,stroke:#a78bfa,color:#ede9fe,stroke-width:1px;
+    classDef klass fill:#064e3b,stroke:#34d399,color:#d1fae5,stroke-width:1px;
+    classDef ui fill:#831843,stroke:#f472b6,color:#fce7f3,stroke-width:1px;
+    classDef module fill:#172554,stroke:#60a5fa,color:#dbeafe,stroke-width:1px;
+    classDef test fill:#3f3f46,stroke:#a1a1aa,color:#f4f4f5,stroke-width:1px;
+    classDef concept fill:#292524,stroke:#a8a29e,color:#fafaf9,stroke-dasharray:4 3;
+    classDef function fill:#0f172a,stroke:#38bdf8,color:#e0f2fe,stroke-width:1px;
+</div>
+
+<h3>Call Details</h3>
+<table class="call-table">
+<tr>
+  <th style="width:5%">#</th>
+  <th style="width:28%">Node</th>
+  <th style="width:10%">Type</th>
+  <th style="width:17%">Caller</th>
+  <th style="width:20%">Callees</th>
+  <th style="width:20%">Description</th>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>CODE_OF_CONDUCT.md</code><br><small style="color:var(--muted)">CODE_OF_CONDUCT.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing CODE_OF_CONDUCT.md.</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>.eslintrc.js</code><br><small style="color:var(--muted)">.eslintrc.js</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>.eslintrc.js node in .eslintrc.js.</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>.github/FUNDING.yml</code><br><small style="color:var(--muted)">.github/FUNDING.yml</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Turns a local path or remote repository into analysis context.</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>.github/stale.yml</code><br><small style="color:var(--muted)">.github/stale.yml</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Turns a local path or remote repository into analysis context.</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td><code>ISSUE_TEMPLATE.md</code><br><small style="color:var(--muted)">ISSUE_TEMPLATE.md</small></td>
+  <td><span class="tag tag-func">Concept</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Documentation node describing ISSUE_TEMPLATE.md.</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td><code>metro.config.js</code><br><small style="color:var(--muted)">metro.config.js</small></td>
+  <td><span class="tag tag-class">Module</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Reads, resolves, or persists project configuration.</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td><code>App Icon</code><br><small style="color:var(--muted)">assets/images/icon.png</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>App Icon node in assets/images/icon.png.</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><code>Splash Screen</code><br><small style="color:var(--muted)">assets/images/splash.png</small></td>
+  <td><span class="tag tag-class">Class</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>Splash Screen node in assets/images/splash.png.</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td><code>{
+  Provider: CountryProvider,
+  Consumer: CountryConsumer,
+}</code><br><small style="color:var(--muted)">src/CountryContext.ts</small></td>
+  <td><span class="tag tag-func">Function</span></td>
+  <td>External entry / no inbound edge</td>
+  <td>No direct outbound edge</td>
+  <td>{
+  Provider: CountryProvider,
+  Consumer: CountryConsumer,
+} node in src/CountryContext.ts.</td>
+</tr>
+</table>
+
+<div class="grid">
+  <div class="card">
+    <h4>Key Files</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><th>File</th><th>Coverage</th></tr>
+      <tr><td><code>.eslintrc.js</code></td><td>1 nodes</td></tr>
+<tr><td><code>.github/FUNDING.yml</code></td><td>1 nodes</td></tr>
+<tr><td><code>.github/stale.yml</code></td><td>1 nodes</td></tr>
+<tr><td><code>CODE_OF_CONDUCT.md</code></td><td>1 nodes</td></tr>
+<tr><td><code>ISSUE_TEMPLATE.md</code></td><td>1 nodes</td></tr>
+<tr><td><code>metro.config.js</code></td><td>1 nodes</td></tr>
+<tr><td><code>src/CountryContext.ts</code></td><td>1 nodes</td></tr>
+<tr><td><code>assets/images/icon.png</code></td><td>1 nodes</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Design Notes</h4>
+    <p>This section comes from graphify community clustering. Relationship summary: No high-confidence call edges detected. The diagram prioritizes high-confidence calls or usage relationships; the table keeps the broader node inventory.</p>
+  </div>
+</div>
+<hr>
+
+<h2 id="hyperedges">Group Relationships (Hyperedges)</h2>
+<div class="grid">
+
+  <div class="card">
+    <h4>Project Governance and Standards</h4>
+    <p><code>participate_in</code> — 5 participants</p>
+    <ul>
+      <li><code>code_of_conduct</code></li>
+      <li><code>license</code></li>
+      <li><code>github_funding</code></li>
+      <li><code>github_stale</code></li>
+      <li><code>issue_template</code></li>
+    </ul>
+  </div>
+</div>
+<hr>
+<h2 id="stats">Project Statistics</h2>
+
+<div class="grid">
+  <div class="card">
+    <h4>Graph</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><td>Nodes</td><td>382</td></tr>
+      <tr><td>Edges</td><td>549</td></tr>
+      <tr><td>Hyperedges</td><td>1</td></tr>
+      <tr><td>Communities</td><td>54</td></tr>
+      <tr><td>Documented Sections</td><td>12</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h4>Edge Confidence</h4>
+    <table style="width:100%;font-size:0.85rem;">
+      <tr><td>EXTRACTED</td><td>533</td></tr>
+      <tr><td>INFERRED</td><td>16</td></tr>
+      <tr><td>AMBIGUOUS</td><td>0</td></tr>
+    </table>
+  </div>
+</div>
+
+<div style="text-align:center; padding:40px 0; color: var(--muted); font-size:0.9rem;">
+  <p>react-native-country-picker-modal — Architecture Documentation</p>
+  <p>Generated: 2026-07-30 03:12 UTC · graphify callflow-html</p>
+</div>
+
+</div><!-- .container -->
+
+<script>
+(function () {
+  const mermaidConfig = {
+    startOnLoad: false,
+    theme: 'dark',
+    securityLevel: 'loose',
+    flowchart: { htmlLabels: true, useMaxWidth: true },
+    themeVariables: {
+      primaryColor: '#1e293b',
+      primaryTextColor: '#e2e8f0',
+      primaryBorderColor: '#38bdf8',
+      secondaryColor: '#0f172a',
+      tertiaryColor: '#334155',
+      lineColor: '#64748b',
+      textColor: '#e2e8f0',
+    }
+  };
+
+  mermaid.initialize(mermaidConfig);
+
+  function clamp(value, min, max) {
+    return Math.min(max, Math.max(min, value));
+  }
+
+  function enhanceMermaidDiagrams() {
+    document.querySelectorAll('.mermaid').forEach((container) => {
+      if (container.dataset.zoomReady === 'true') return;
+      const svg = container.querySelector('svg');
+      if (!svg) return;
+
+      container.dataset.zoomReady = 'true';
+      container.classList.add('is-enhanced');
+
+      const viewport = document.createElement('div');
+      viewport.className = 'mermaid-viewport';
+      svg.parentNode.insertBefore(viewport, svg);
+      viewport.appendChild(svg);
+
+      const toolbar = document.createElement('div');
+      toolbar.className = 'mermaid-toolbar';
+      toolbar.innerHTML = [
+        '<button type="button" data-action="zoom-out" title="Zoom out">-</button>',
+        '<span class="zoom-level" data-role="level">100%</span>',
+        '<button type="button" data-action="zoom-in" title="Zoom in">+</button>',
+        '<button type="button" data-action="fit" title="Fit width">Fit</button>',
+        '<button type="button" data-action="reset" title="Reset view">Reset</button>'
+      ].join('');
+      container.insertBefore(toolbar, viewport);
+
+      const state = { scale: 1, x: 0, y: 0, dragging: false, startX: 0, startY: 0, originX: 0, originY: 0 };
+      const level = toolbar.querySelector('[data-role="level"]');
+
+      function applyTransform() {
+        svg.style.transform = `translate(${state.x}px, ${state.y}px) scale(${state.scale})`;
+        level.textContent = `${Math.round(state.scale * 100)}%`;
+      }
+
+      function zoomBy(delta) {
+        state.scale = clamp(state.scale + delta, 0.25, 3);
+        applyTransform();
+      }
+
+      function reset() {
+        state.scale = 1;
+        state.x = 0;
+        state.y = 0;
+        applyTransform();
+      }
+
+      function fitWidth() {
+        const rawWidth = svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width
+          ? svg.viewBox.baseVal.width
+          : svg.getBoundingClientRect().width / state.scale;
+        if (!rawWidth) {
+          reset();
+          return;
+        }
+        state.scale = clamp((viewport.clientWidth - 48) / rawWidth, 0.25, 1.4);
+        state.x = 0;
+        state.y = 0;
+        applyTransform();
+      }
+
+      toolbar.addEventListener('click', (event) => {
+        const button = event.target.closest('button[data-action]');
+        if (!button) return;
+        const action = button.dataset.action;
+        if (action === 'zoom-in') zoomBy(0.15);
+        if (action === 'zoom-out') zoomBy(-0.15);
+        if (action === 'fit') fitWidth();
+        if (action === 'reset') reset();
+      });
+
+      viewport.addEventListener('wheel', (event) => {
+        if (!event.ctrlKey && !event.metaKey) return;
+        event.preventDefault();
+        zoomBy(event.deltaY < 0 ? 0.1 : -0.1);
+      }, { passive: false });
+
+      viewport.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0) return;
+        state.dragging = true;
+        state.startX = event.clientX;
+        state.startY = event.clientY;
+        state.originX = state.x;
+        state.originY = state.y;
+        viewport.classList.add('is-dragging');
+        viewport.setPointerCapture(event.pointerId);
+      });
+
+      viewport.addEventListener('pointermove', (event) => {
+        if (!state.dragging) return;
+        state.x = state.originX + event.clientX - state.startX;
+        state.y = state.originY + event.clientY - state.startY;
+        applyTransform();
+      });
+
+      function endDrag(event) {
+        if (!state.dragging) return;
+        state.dragging = false;
+        viewport.classList.remove('is-dragging');
+        if (viewport.hasPointerCapture(event.pointerId)) {
+          viewport.releasePointerCapture(event.pointerId);
+        }
+      }
+
+      viewport.addEventListener('pointerup', endDrag);
+      viewport.addEventListener('pointercancel', endDrag);
+      applyTransform();
+    });
+  }
+
+  function renderMermaid() {
+    const result = mermaid.run
+      ? mermaid.run({ querySelector: '.mermaid' })
+      : Promise.resolve();
+    Promise.resolve(result)
+      .then(enhanceMermaidDiagrams)
+      .catch((error) => {
+        console.error('Mermaid render failed:', error);
+        enhanceMermaidDiagrams();
+      });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', renderMermaid);
+  } else {
+    renderMermaid();
+  }
+})();
+</script>
+
+</body>
+</html>

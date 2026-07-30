@@ -1,0 +1,38 @@
+{
+  "generated_at": "2026-07-30T03:12:41.182783+00:00",
+  "nodes": {
+    "src_countrycontext_countrycontext": {
+      "code_fingerprint": "2dba07ac6f071c306ddc8177e29e1081bfa8d9499526ee3ab0668aa7a134fceb",
+      "label": "CountryContext",
+      "last": "2026-07-30T03:12:35.874363+00:00",
+      "provenance": [
+        {
+          "date": "2026-07-30T03:12:35.874363+00:00",
+          "outcome": "useful",
+          "q": "how does country data get loaded"
+        }
+      ],
+      "score": 0.99999858,
+      "source_file": "src/CountryContext.ts",
+      "status": "tentative",
+      "uses": 1
+    },
+    "src_countryservice_getcountriesasync": {
+      "code_fingerprint": "15a2ba5b53c4f2b5e3fc6d813bc3ff6a9223810fa10f764246085ce22d7c063a",
+      "label": "getCountriesAsync()",
+      "last": "2026-07-30T03:12:35.874363+00:00",
+      "provenance": [
+        {
+          "date": "2026-07-30T03:12:35.874363+00:00",
+          "outcome": "useful",
+          "q": "how does country data get loaded"
+        }
+      ],
+      "score": 0.99999858,
+      "source_file": "src/CountryService.ts",
+      "status": "tentative",
+      "uses": 1
+    }
+  },
+  "version": 1
+}
