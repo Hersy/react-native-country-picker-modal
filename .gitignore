@@ -41,7 +41,4 @@ examples/ios/swiper.xcodeproj/xcuserdata
 jsconfig.json
 .expo/
 lib/
-web-build/graphify-out/cost.json
-graphify-out/cache/
-graphify-out/.graphify_python
-graphify-out/cost.json
+web-build/
