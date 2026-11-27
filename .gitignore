@@ -42,3 +42,10 @@ jsconfig.json
 .expo/
 lib/
 web-build/
+
+# graphify / Claude Code tooling (machine-local)
+graphify-out/
+.claude/
+.graphifyignore
+.claudeignore
+.gitattributes
